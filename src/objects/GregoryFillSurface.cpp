@@ -24,7 +24,7 @@ pmath::Vec3 pointPos(const std::shared_ptr<PointObject>& p) {
     return pmath::Vec3(p->transform.m[0][3], p->transform.m[1][3], p->transform.m[2][3]);
 }
 
-// de Casteljau split of a cubic at t=0.5 into two cubics L (first half) and R (second half)
+// de Casteljau split of a cubic at t=0.5 into two cubics
 void splitCubic(const std::array<pmath::Vec3, 4>& b,
                 std::array<pmath::Vec3, 4>& L,
                 std::array<pmath::Vec3, 4>& R) {
@@ -58,33 +58,35 @@ bool makeEdge(SurfaceObject* s,
 // Collect outer-rim patch edges of a Bezier C0 surface
 void collectRimEdges(SurfaceObject* s, std::vector<RawEdge>& edges) {
     bool plane = (s->topology == SurfaceObject::Topology::Plane);
+    bool vOpen = plane || s->wrapAxis == SurfaceObject::WrapAxis::U; // v not wrapped
+    bool uOpen = plane || s->wrapAxis == SurfaceObject::WrapAxis::V; // u not wrapped
     for (int pj = 0; pj < s->patchesV; ++pj) {
         for (int pi = 0; pi < s->patchesU; ++pi) {
             int u0 = 3 * pi, v0 = 3 * pj;
             RawEdge e;
             // bottom (v = v0)
-            if (pj == 0) {
+            if (vOpen && pj == 0) {
                 int bu[4] = {u0, u0 + 1, u0 + 2, u0 + 3};
                 int bv[4] = {v0, v0, v0, v0};
                 int iv[4] = {v0 + 1, v0 + 1, v0 + 1, v0 + 1};
                 if (makeEdge(s, bu, bv, bu, iv, e)) edges.push_back(e);
             }
             // top (v = v0+3)
-            if (pj == s->patchesV - 1) {
+            if (vOpen && pj == s->patchesV - 1) {
                 int bu[4] = {u0, u0 + 1, u0 + 2, u0 + 3};
                 int bv[4] = {v0 + 3, v0 + 3, v0 + 3, v0 + 3};
                 int iv[4] = {v0 + 2, v0 + 2, v0 + 2, v0 + 2};
                 if (makeEdge(s, bu, bv, bu, iv, e)) edges.push_back(e);
             }
             // left (u = u0)
-            if (plane && pi == 0) {
+            if (uOpen && pi == 0) {
                 int bv[4] = {v0, v0 + 1, v0 + 2, v0 + 3};
                 int bu[4] = {u0, u0, u0, u0};
                 int iu[4] = {u0 + 1, u0 + 1, u0 + 1, u0 + 1};
                 if (makeEdge(s, bu, bv, iu, bv, e)) edges.push_back(e);
             }
             // right (u = u0+3)
-            if (plane && pi == s->patchesU - 1) {
+            if (uOpen && pi == s->patchesU - 1) {
                 int bv[4] = {v0, v0 + 1, v0 + 2, v0 + 3};
                 int bu[4] = {u0 + 3, u0 + 3, u0 + 3, u0 + 3};
                 int iu[4] = {u0 + 2, u0 + 2, u0 + 2, u0 + 2};
@@ -131,11 +133,47 @@ std::shared_ptr<GregoryFillSurface> GregoryFillSurface::createFromSelection(Scen
     for (auto* s : surfaces) collectRimEdges(s, edges);
     if (edges.size() < 3) return nullptr;
 
-    // Find edges
-    int ti = -1, tj = -1, tk = -1;
+    // Build one fill object from an oriented 3-edge loop.
+    auto buildFill = [&scene](RawEdge cyc[3]) -> std::shared_ptr<GregoryFillSurface> {
+        std::vector<RawEdge> ordered;
+        ordered.push_back(cyc[0]);
+        bool used[3] = {true, false, false};
+        uint32_t curEnd = cyc[0].cB;
+        for (int step = 1; step < 3; ++step) {
+            for (int m = 1; m < 3; ++m) {
+                if (used[m]) continue;
+                RawEdge e = cyc[m];
+                if (e.cA == curEnd) {
+                    ordered.push_back(e); curEnd = e.cB; used[m] = true; break;
+                }
+                if (e.cB == curEnd) {
+                    std::reverse(e.boundary.begin(), e.boundary.end());
+                    std::reverse(e.inner.begin(), e.inner.end());
+                    std::swap(e.cA, e.cB);
+                    ordered.push_back(e); curEnd = e.cB; used[m] = true; break;
+                }
+            }
+        }
+        if (ordered.size() != 3) return nullptr;
+
+        auto g = std::make_shared<GregoryFillSurface>(
+            scene.nextId++, "Gregory Fill " + std::to_string(scene.gregoryCounter++));
+        for (auto& re : ordered) {
+            HoleEdge he;
+            for (int i = 0; i < 4; ++i) { he.boundary[i] = re.boundary[i]; he.inner[i] = re.inner[i]; }
+            g->holeEdges.push_back(he);
+        }
+        g->collectReferencedPoints();
+        g->needsUpdate = true;
+        scene.objects[g->id] = g;
+        return g;
+    };
+
+    // Find and fill every closed 3-corner loop.
+    std::shared_ptr<GregoryFillSurface> last;
     int n = static_cast<int>(edges.size());
-    for (int i = 0; i < n && ti < 0; ++i)
-        for (int j = i + 1; j < n && ti < 0; ++j)
+    for (int i = 0; i < n; ++i)
+        for (int j = i + 1; j < n; ++j)
             for (int k = j + 1; k < n; ++k) {
                 std::map<uint32_t, int> cnt;
                 cnt[edges[i].cA]++; cnt[edges[i].cB]++;
@@ -144,45 +182,11 @@ std::shared_ptr<GregoryFillSurface> GregoryFillSurface::createFromSelection(Scen
                 if (cnt.size() != 3) continue;
                 bool good = true;
                 for (auto& [c, c2] : cnt) if (c2 != 2) { good = false; break; }
-                if (good) { ti = i; tj = j; tk = k; break; }
+                if (!good) continue;
+                RawEdge cyc[3] = {edges[i], edges[j], edges[k]};
+                if (auto g = buildFill(cyc)) last = g;
             }
-    if (ti < 0) return nullptr;
-
-    // Orient the edges
-    RawEdge cyc[3] = {edges[ti], edges[tj], edges[tk]};
-    std::vector<RawEdge> ordered;
-    ordered.push_back(cyc[0]);
-    bool used[3] = {true, false, false};
-    uint32_t curEnd = cyc[0].cB;
-    for (int step = 1; step < 3; ++step) {
-        for (int m = 1; m < 3; ++m) {
-            if (used[m]) continue;
-            RawEdge e = cyc[m];
-            if (e.cA == curEnd) {
-                ordered.push_back(e); curEnd = e.cB; used[m] = true; break;
-            }
-            if (e.cB == curEnd) {
-                std::reverse(e.boundary.begin(), e.boundary.end());
-                std::reverse(e.inner.begin(), e.inner.end());
-                std::swap(e.cA, e.cB);
-                ordered.push_back(e); curEnd = e.cB; used[m] = true; break;
-            }
-        }
-    }
-    if (ordered.size() != 3) return nullptr;
-
-    // Build object
-    auto g = std::make_shared<GregoryFillSurface>(
-        scene.nextId++, "Gregory Fill " + std::to_string(scene.gregoryCounter++));
-    for (auto& re : ordered) {
-        HoleEdge he;
-        for (int i = 0; i < 4; ++i) { he.boundary[i] = re.boundary[i]; he.inner[i] = re.inner[i]; }
-        g->holeEdges.push_back(he);
-    }
-    g->collectReferencedPoints();
-    g->needsUpdate = true;
-    scene.objects[g->id] = g;
-    return g;
+    return last;
 }
 
 void GregoryFillSurface::computePatches() {
@@ -207,15 +211,38 @@ void GregoryFillSurface::computePatches() {
     std::array<std::array<Vec3, 4>, 3> Lb, Rb, Lc, Rc;
     for (int k = 0; k < 3; ++k) { splitCubic(B[k], Lb[k], Rb[k]); splitCubic(C[k], Lc[k], Rc[k]); }
 
-    Vec3 mid[3];
-    for (int k = 0; k < 3; ++k) mid[k] = Lb[k][3];
-    Vec3 center = (mid[0] + mid[1] + mid[2]) * (1.0f / 3.0f);
+    Vec3 mid[3], g[3];
+    for (int k = 0; k < 3; ++k) {
+        mid[k] = Rb[k][0];
+        g[k]   = Rb[k][0] - Rc[k][0];                 // cross-boundary tangent at mid_k
+    }
 
-    // Internal cubic from each midpoint to the centre
+    // Lift the centre
+    Vec3 center = (mid[0] + mid[1] + mid[2] + g[0] + g[1] + g[2]) * (1.0f / 3.0f);
+    Vec3 e1 = mid[1] - mid[0], e2 = mid[2] - mid[0];
+    Vec3 N(e1.y * e2.z - e1.z * e2.y,
+           e1.z * e2.x - e1.x * e2.z,
+           e1.x * e2.y - e1.y * e2.x);
+    N = N.normalize();
+    if (N.dot(g[0] + g[1] + g[2]) < 0.0f) N = N * -1.0f;
+
     std::array<std::array<Vec3, 4>, 3> IN;
     for (int k = 0; k < 3; ++k) {
-        Vec3 d = center - mid[k];
-        IN[k] = {mid[k], mid[k] + d * (1.0f / 3.0f), mid[k] + d * (2.0f / 3.0f), center};
+        Vec3 dep = mid[k] - center;
+        dep = dep - N * N.dot(dep);
+        IN[k][0] = mid[k];
+        IN[k][1] = mid[k] + g[k];
+        IN[k][2] = center + dep * (1.0f / 3.0f);
+        IN[k][3] = center;
+    }
+
+    std::array<Vec3, 3> seamS1, seamS2;
+    for (int k = 0; k < 3; ++k) {
+        int kn = (k + 1) % 3;
+        Vec3 a0 = Rb[k][1] - Rb[k][0];
+        Vec3 a1 = IN[kn][2] - center;
+        seamS1[k] = IN[k][1] + (a0 * (2.0f / 3.0f) + a1 * (1.0f / 3.0f));
+        seamS2[k] = IN[k][2] + (a0 * (1.0f / 3.0f) + a1 * (2.0f / 3.0f));
     }
 
     // Build one Gregory patch per shared corner
@@ -240,18 +267,19 @@ void GregoryFillSurface::computePatches() {
         P[8] = in0[2]; P[11] = ub[2];                                // v=2 ends
         P[12] = v3[0]; P[13] = v3[1]; P[14] = v3[2]; P[15] = v3[3];  // v=3 (internal)
 
-        P[5]  = MRb[1];                          // (1,1) a
-        P[16] = vb[1] + in0[1] - vb[0];          // (1,1) b
-        P[6]  = MRb[2];                          // (2,1) a
-        P[17] = MLb[1];                          // (2,1) b
-        P[9]  = v3[1] + in0[2] - v3[0];          // (1,2) a
-        P[18] = v3[1] + in0[2] - v3[0];          // (1,2) b
-        P[10] = v3[2] + ub[2] - v3[3];           // (2,2) a
-        P[19] = MLb[2];                          // (2,2) b
+        P[5]  = MRb[1];   // (1,1) faces v=0
+        P[6]  = MRb[2];   // (2,1) faces v=0
+        P[17] = MLb[1];   // (2,1) faces u=3
+        P[19] = MLb[2];   // (2,2) faces u=3
+
+        P[16] = seamS1[k];                          // (1,1) faces u=0 seam IN[k]
+        P[18] = seamS2[k];                          // (1,2) faces u=0 seam IN[k]
+        P[9]  = IN[kn][2] * 2.0f - seamS2[kn];      // (1,2) faces v=3 seam IN[kn]
+        P[10] = IN[kn][1] * 2.0f - seamS1[kn];      // (2,2) faces v=3 seam IN[kn]
 
         patches.push_back(P);
 
-        // Continuity segments: inner Bezier point -> boundary -> mirrored Gregory point. 
+        // Continuity segments: inner Bezier point -> boundary -> mirrored Gregory point.
         for (int i = 0; i < 4; ++i) {
             continuityPts.push_back(Rc[k][i]);  continuityPts.push_back(MRb[i]);
             continuityPts.push_back(Lc[kn][i]); continuityPts.push_back(MLb[i]);
