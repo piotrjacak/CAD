@@ -11,7 +11,7 @@ namespace objects {
 
 class PointObject;
 
-enum class ObjectType { Torus, Point, BezierCurveC0, BezierCurveC2, InterpolatingCurveC2, BezierSurfaceC0, BezierSurfaceC2, GregoryFill };
+enum class ObjectType { Torus, Point, BezierCurveC0, BezierCurveC2, InterpolatingCurveC2, BezierSurfaceC0, BezierSurfaceC2, GregoryFill, IntersectionCurve };
 
 struct RenderContext {
     pmath::Mat4 sceneModel;

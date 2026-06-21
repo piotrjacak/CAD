@@ -35,4 +35,9 @@ private:
     float newSurfaceC2_height    = 5.0f;
     float newSurfaceC2_radius    = 2.0f;
     float newSurfaceC2_cylHeight = 5.0f;
+
+    float intersectionStep    = 0.1f;
+    int   intersectionSamples = 20000;
+    bool  intersectionUseCursor = false;
+    int   intersectionSplinePoints = 30; // target points when converting to a spline
 };

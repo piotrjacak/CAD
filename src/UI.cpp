@@ -12,11 +12,15 @@
 #include "objects/BezierSurfaceC2.h"
 #include "objects/SurfaceObject.h"
 #include "objects/GregoryFillSurface.h"
+#include "objects/IntersectionCurveObject.h"
+#include "ParametricSurface.h"
+#include "Intersection.h"
 #include "SceneIO.h"
 #include "FileDialog.h"
 #include <memory>
 #include <string>
 #include <vector>
+#include <cmath>
 
 UIResult UI::render(Scene& scene,
                     float& cursorX, float& cursorY, float& cursorZ,
@@ -43,6 +47,7 @@ UIResult UI::render(Scene& scene,
     objects::InterpolatingCurveC2*    selectedInterpC2 = nullptr;
     objects::SurfaceObject*           selectedSurface  = nullptr;
     objects::GregoryFillSurface*      selectedGregory  = nullptr;
+    objects::IntersectionCurveObject* selectedIntersection = nullptr;
     float currentR = default_R, current_r = default_r;
     int currentMeshAcc = default_meshAcc;
 
@@ -53,6 +58,7 @@ UIResult UI::render(Scene& scene,
         if (!selectedBezierC2) selectedBezierC2 = dynamic_cast<objects::BezierCurveC2*>(obj.get());
         if (!selectedInterpC2) selectedInterpC2 = dynamic_cast<objects::InterpolatingCurveC2*>(obj.get());
         if (!selectedGregory)  selectedGregory  = dynamic_cast<objects::GregoryFillSurface*>(obj.get());
+        if (!selectedIntersection) selectedIntersection = dynamic_cast<objects::IntersectionCurveObject*>(obj.get());
         if (!selectedSurface && obj->getType() != objects::ObjectType::GregoryFill)
             selectedSurface = dynamic_cast<objects::SurfaceObject*>(obj.get());
     }
@@ -213,6 +219,44 @@ UIResult UI::render(Scene& scene,
         ImGui::Checkbox ("Show continuity vectors##greg", &selectedGregory->showContinuityVectors);
     }
     else ImGui::TextDisabled("Select a Gregory Fill to edit options.");
+
+    // Intersection curve
+    ImGui::Separator();
+    if (selectedIntersection) {
+        ImGui::Text("Selected Intersection Curve Options");
+        ImGui::Text("Points: %d%s", (int)selectedIntersection->points.size(),
+                    selectedIntersection->closed ? " (closed)" : "");
+        ImGui::InputInt("Spline points", &intersectionSplinePoints);
+        if (intersectionSplinePoints < 2) intersectionSplinePoints = 2;
+        if (ImGui::Button("Convert to interpolating spline")) {
+            const auto& P = selectedIntersection->points;
+            int n = (int)P.size();
+            if (n >= 2) {
+                int stride = n / intersectionSplinePoints;
+                if (stride < 1) stride = 1;
+                std::vector<pmath::Vec3> chosen;
+                for (int i = 0; i < n; i += stride) chosen.push_back(P[i]);
+                if ((n - 1) % stride != 0) chosen.push_back(P[n - 1]);
+                if (selectedIntersection->closed) chosen.push_back(P[0]); // close the loop
+
+                auto curve = std::make_shared<objects::InterpolatingCurveC2>(
+                    scene.nextId++,
+                    "Interp C2 " + std::to_string(scene.interpC2Counter++));
+                for (const auto& p : chosen) {
+                    auto pt = std::make_shared<objects::PointObject>(
+                        scene.nextId++,
+                        "Point " + std::to_string(scene.pointCounter++));
+                    pt->transform.shift(p.x, p.y, p.z);
+                    scene.objects[pt->id] = pt;
+                    curve->addControlPoint(pt);
+                }
+                scene.objects[curve->id] = curve;
+                scene.objects.erase(selectedIntersection->id); // replace source curve
+                selectedIntersection = nullptr;
+            }
+        }
+    }
+    else ImGui::TextDisabled("Select an Intersection Curve to edit options.");
 
     // Cursor position
     ImGui::Separator();
@@ -376,6 +420,52 @@ UIResult UI::render(Scene& scene,
         objects::GregoryFillSurface::createFromSelection(scene);
     }
 
+    // Surface intersection
+    ImGui::Separator();
+    {
+        std::vector<objects::SceneObject*> selSurfaces;
+        for (auto& [id, obj] : scene.objects) {
+            if (!obj->isSelected) continue;
+            objects::ObjectType t = obj->getType();
+            if (t == objects::ObjectType::Torus ||
+                t == objects::ObjectType::BezierSurfaceC0 ||
+                t == objects::ObjectType::BezierSurfaceC2)
+                selSurfaces.push_back(obj.get());
+        }
+        if (selSurfaces.size() == 1 || selSurfaces.size() == 2) {
+            ImGui::SliderFloat("Precision (step)", &intersectionStep, 0.005f, 0.5f, "%.3f");
+            ImGui::InputInt("Monte Carlo samples", &intersectionSamples);
+            if (intersectionSamples < 100) intersectionSamples = 100;
+            ImGui::Checkbox("Use 3D cursor as start hint", &intersectionUseCursor);
+            if (ImGui::Button("Find intersection")) {
+                objects::SceneObject* a = selSurfaces[0];
+                objects::SceneObject* b = selSurfaces.size() == 2 ? selSurfaces[1] : selSurfaces[0];
+                auto sa = makeParametricSurface(a);
+                auto sb = makeParametricSurface(b);
+                if (sa && sb) {
+                    IntersectionResult r = intersectionUseCursor
+                        ? findIntersectionNear(*sa, *sb, pmath::Vec3(cursorX, cursorY, cursorZ),
+                                               intersectionSamples, intersectionStep)
+                        : findIntersection(*sa, *sb, a == b, intersectionSamples, intersectionStep);
+                    if (r.ok && r.points.size() >= 2) {
+                        auto obj = std::make_shared<objects::IntersectionCurveObject>(
+                            scene.nextId++,
+                            "Intersection curve " + std::to_string(scene.intersectionCounter++));
+                        obj->surfaceAId = a->id;
+                        obj->surfaceBId = b->id;
+                        obj->closed = r.closed;
+                        obj->points = std::move(r.points);
+                        obj->paramA = std::move(r.paramA);
+                        obj->paramB = std::move(r.paramB);
+                        scene.objects[obj->id] = obj;
+                    }
+                }
+            }
+        } else {
+            ImGui::TextDisabled("Select 1 (self) or 2 surfaces to intersect.");
+        }
+    }
+
     // Point operations
     ImGui::Separator();
     {
@@ -444,6 +534,36 @@ UIResult UI::render(Scene& scene,
     }
 
     ImGui::End();
+
+    // Parameter-space view of the selected intersection curve.
+    if (selectedIntersection) {
+        ImGui::Begin("Intersection parameter space");
+        auto drawPlot = [&](const char* label, const std::vector<UV>& pts, bool closed) {
+            ImGui::Text("%s", label);
+            ImDrawList* dl = ImGui::GetWindowDrawList();
+            ImVec2 o = ImGui::GetCursorScreenPos();
+            const float sz = 256.0f;
+            const ImU32 border = IM_COL32(120, 120, 120, 255);
+            const ImU32 col    = IM_COL32(255, 160, 40, 255);
+            dl->AddRect(o, ImVec2(o.x + sz, o.y + sz), border);
+            auto pt = [&](const UV& q) {
+                return ImVec2(o.x + (float)q.u * sz, o.y + (1.0f - (float)q.v) * sz);
+            };
+            auto seam = [&](const UV& p, const UV& q) { // wrap
+                return std::fabs(p.u - q.u) > 0.5 || std::fabs(p.v - q.v) > 0.5;
+            };
+            for (size_t i = 1; i < pts.size(); ++i)
+                if (!seam(pts[i - 1], pts[i]))
+                    dl->AddLine(pt(pts[i - 1]), pt(pts[i]), col, 1.5f);
+            if (closed && pts.size() > 1 && !seam(pts.back(), pts.front()))
+                dl->AddLine(pt(pts.back()), pt(pts.front()), col, 1.5f);
+            ImGui::Dummy(ImVec2(sz, sz));
+        };
+        drawPlot("Surface A", selectedIntersection->paramA, selectedIntersection->closed);
+        drawPlot("Surface B", selectedIntersection->paramB, selectedIntersection->closed);
+        ImGui::End();
+    }
+
     ImGui::Render();
 
     return result;

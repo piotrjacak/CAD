@@ -14,6 +14,7 @@ public:
     int bezierSurfaceC0Counter = 1;
     int bezierSurfaceC2Counter = 1;
     int gregoryCounter = 1;
+    int intersectionCounter = 1;
 
     std::shared_ptr<objects::SceneObject> findById(uint32_t id) const;
     void clear();

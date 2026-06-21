@@ -28,6 +28,13 @@ namespace pmath {
 			return x * other.x + y * other.y + z * other.z;
 		}
 
+		// Cross product
+		Vec3 cross(const Vec3& other) const {
+			return Vec3(y * other.z - z * other.y,
+			            z * other.x - x * other.z,
+			            x * other.y - y * other.x);
+		}
+
 		// Length of the vector (magnitude)
 		float length() const {
 			return std::sqrt(x * x + y * y + z * z);
