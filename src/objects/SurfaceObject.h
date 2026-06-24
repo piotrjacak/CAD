@@ -1,6 +1,7 @@
 #pragma once
 #include "SceneObject.h"
 #include "PointObject.h"
+#include "TrimState.h"
 #include <memory>
 #include <vector>
 
@@ -21,6 +22,7 @@ public:
     std::vector<std::weak_ptr<PointObject>> controlPoints;
     int gridU = 0;
     int gridV = 0;
+    TrimState trim;
 
     using SceneObject::SceneObject;
 

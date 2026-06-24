@@ -214,7 +214,7 @@ void GregoryFillSurface::computePatches() {
     Vec3 mid[3], g[3];
     for (int k = 0; k < 3; ++k) {
         mid[k] = Rb[k][0];
-        g[k]   = Rb[k][0] - Rc[k][0];                 // cross-boundary tangent at mid_k
+        g[k]   = Rb[k][0] - Rc[k][0];
     }
 
     // Lift the centre

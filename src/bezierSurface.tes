@@ -7,6 +7,10 @@ uniform mat4 view;
 uniform mat4 projection;
 uniform int tessLevel;
 uniform int orientation;
+uniform int patchesU;
+uniform int patchesV;
+
+out vec2 vUV; // global parameters for trimming
 
 void main()
 {
@@ -47,4 +51,9 @@ void main()
     }
 
     gl_Position = projection * view * model * pos;
+
+    // Global parameters from patch index
+    int pi = gl_PrimitiveID % patchesU;
+    int pj = gl_PrimitiveID / patchesU;
+    vUV = vec2((float(pi) + u) / float(patchesU), (float(pj) + v) / float(patchesV));
 }

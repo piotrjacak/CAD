@@ -111,6 +111,16 @@ void BezierSurfaceC0::render(const RenderContext& ctx) {
         if (isSelected) ctx.bezierSurfaceC0Shader->setVec3("uColor", 0.7f, 0.8f, 1.0f);
         else            ctx.bezierSurfaceC0Shader->setVec3("uColor", 1.0f, 1.0f, 1.0f);
 
+        // Trimming
+        ctx.bezierSurfaceC0Shader->setInt("patchesU", patchesU);
+        ctx.bezierSurfaceC0Shader->setInt("patchesV", patchesV);
+        ctx.bezierSurfaceC0Shader->setInt("trimEnabled", trim.enabled ? 1 : 0);
+        if (trim.enabled && trim.tex) {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, trim.tex);
+            ctx.bezierSurfaceC0Shader->setInt("trimTex", 0);
+        }
+
         glPatchParameteri(GL_PATCH_VERTICES, 16);
         void* patchOffset = (void*)(static_cast<size_t>(meshLineIndexCount) * sizeof(unsigned int));
 

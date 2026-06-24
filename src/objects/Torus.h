@@ -12,15 +12,16 @@ namespace objects {
 
 		Torus(float R, float r, int alphaAcc, int betaAcc)
 		{
-			for (int i = 0; i < alphaAcc; i++)
+			for (int i = 0; i <= alphaAcc; i++)
 			{
-				float alpha = i * (2.0f * pmath::PI / alphaAcc);
+				float u = (float)i / alphaAcc;
+				float alpha = u * 2.0f * pmath::PI;
 
-				for (int j = 0; j < betaAcc; j++)
+				for (int j = 0; j <= betaAcc; j++)
 				{
-					float beta = j * (2.0f * pmath::PI / betaAcc);
+					float v = (float)j / betaAcc;
+					float beta = v * 2.0f * pmath::PI;
 
-					// Vertices
 					float x = (R + r * std::cos(alpha)) * std::cos(beta);
 					float y = (R + r * std::cos(alpha)) * std::sin(beta);
 					float z = r * std::sin(alpha);
@@ -28,12 +29,19 @@ namespace objects {
 					vertices.push_back(x);
 					vertices.push_back(y);
 					vertices.push_back(z);
+					vertices.push_back(u);
+					vertices.push_back(v);
+				}
+			}
 
-					// Indices
-					int current = i * betaAcc + j;
-					int nextAlpha = ((i + 1) % alphaAcc) * betaAcc + j;
-					int nextBeta = i * betaAcc + ((j + 1) % betaAcc);
-					int nextAlphaBeta = ((i + 1) % alphaAcc) * betaAcc + ((j + 1) % betaAcc);
+			int stride = betaAcc + 1;
+			for (int i = 0; i < alphaAcc; i++)
+				for (int j = 0; j < betaAcc; j++)
+				{
+					int current       = i * stride + j;
+					int nextAlpha     = (i + 1) * stride + j;
+					int nextBeta      = i * stride + (j + 1);
+					int nextAlphaBeta = (i + 1) * stride + (j + 1);
 
 					indices.push_back(current);
 					indices.push_back(nextAlpha);
@@ -43,7 +51,6 @@ namespace objects {
 					indices.push_back(nextAlphaBeta);
 					indices.push_back(nextBeta);
 				}
-			}
 		}
 	};
 }

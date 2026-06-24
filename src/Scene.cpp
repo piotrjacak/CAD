@@ -16,6 +16,7 @@ void Scene::clear() {
     bezierC0Counter = bezierC2Counter = interpC2Counter = 1;
     bezierSurfaceC0Counter = bezierSurfaceC2Counter = 1;
     gregoryCounter = 1;
+    intersectionCounter = 1;
 }
 
 void Scene::normalizeIdsAfterLoad() {
@@ -71,7 +72,6 @@ void Scene::deleteSelected() {
         toRemove.insert(id);
     }
 
-    // Remove Gregory fills that reference any removed control point (avoid dangling).
     for (auto& [id, obj] : objects) {
         if (obj->getType() != objects::ObjectType::GregoryFill || toRemove.count(id)) continue;
         if (auto* cps = obj->getControlPointsList())

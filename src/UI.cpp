@@ -1,3 +1,4 @@
+#include <glad/glad.h>
 #include "UI.h"
 #include "imgui/imgui.h"
 #include "imgui/imgui_impl_glfw.h"
@@ -15,6 +16,7 @@
 #include "objects/IntersectionCurveObject.h"
 #include "ParametricSurface.h"
 #include "Intersection.h"
+#include "Trim.h"
 #include "SceneIO.h"
 #include "FileDialog.h"
 #include <memory>
@@ -258,6 +260,66 @@ UIResult UI::render(Scene& scene,
     }
     else ImGui::TextDisabled("Select an Intersection Curve to edit options.");
 
+    // Trimming
+    ImGui::Separator();
+    {
+        objects::SceneObject* surfObj = nullptr;
+        objects::TrimState*   trim    = nullptr;
+        if (selectedSurface)    { surfObj = selectedSurface; trim = &selectedSurface->trim; }
+        else if (selectedTorus) { surfObj = selectedTorus;   trim = &selectedTorus->trim; }
+
+        // All selected intersection curves that touch this surface (a plane x torus
+        // can produce several components that together bound the trimmed region).
+        std::vector<objects::IntersectionCurveObject*> curves;
+        if (surfObj)
+            for (auto& [id, obj] : scene.objects)
+                if (obj->isSelected)
+                    if (auto ic = dynamic_cast<objects::IntersectionCurveObject*>(obj.get()))
+                        if (ic->surfaceAId == surfObj->id || ic->surfaceBId == surfObj->id)
+                            curves.push_back(ic);
+
+        if (!curves.empty()) {
+            ImGui::Text("Trimming (%d curve(s))", (int)curves.size());
+
+            // (Re)build the visibility mask for the chosen side: 255 = kept.
+            auto rebuild = [&]() {
+                auto ps = makeParametricSurface(surfObj);
+                std::vector<TrimCurve> tc;
+                for (auto* ic : curves) {
+                    const std::vector<UV>& param =
+                        (ic->surfaceAId == surfObj->id) ? ic->paramA : ic->paramB;
+                    tc.push_back({ &param, ic->closed });
+                }
+                std::vector<uint8_t> mask = buildTrimMask(tc, ps->wrapU(), ps->wrapV(), 256);
+                if (trim->side == 0) for (auto& m : mask) m = 255 - m; // keep region 0
+                if (trim->tex == 0) glGenTextures(1, &trim->tex);
+                glBindTexture(GL_TEXTURE_2D, trim->tex);
+                glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+                glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 256, 256, 0, GL_RED, GL_UNSIGNED_BYTE, mask.data());
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                glBindTexture(GL_TEXTURE_2D, 0);
+            };
+
+            if (ImGui::Button(trim->enabled ? "Rebuild trim" : "Enable trim")) {
+                trim->enabled = true;
+                trim->curveId = curves.front()->id;
+                rebuild();
+            }
+            if (trim->enabled) {
+                ImGui::SameLine();
+                if (ImGui::Button("Disable trim")) trim->enabled = false;
+                if (ImGui::RadioButton("Side A##trim", &trim->side, 0)) rebuild();
+                ImGui::SameLine();
+                if (ImGui::RadioButton("Side B##trim", &trim->side, 1)) rebuild();
+            }
+        } else {
+            ImGui::TextDisabled("Select a surface and its intersection curve to trim.");
+        }
+    }
+
     // Cursor position
     ImGui::Separator();
     ImGui::Text("Cursor position");
@@ -434,7 +496,7 @@ UIResult UI::render(Scene& scene,
         }
         if (selSurfaces.size() == 1 || selSurfaces.size() == 2) {
             ImGui::SliderFloat("Precision (step)", &intersectionStep, 0.005f, 0.5f, "%.3f");
-            ImGui::InputInt("Monte Carlo samples", &intersectionSamples);
+            ImGui::InputInt("Monte Carlo", &intersectionSamples);
             if (intersectionSamples < 100) intersectionSamples = 100;
             ImGui::Checkbox("Use 3D cursor as start hint", &intersectionUseCursor);
             if (ImGui::Button("Find intersection")) {
@@ -484,8 +546,15 @@ UIResult UI::render(Scene& scene,
     // Object list
     ImGui::Separator();
     ImGui::Text("List of scene objects");
-    if (ImGui::Button("Delete selected"))
+    if (ImGui::Button("Delete selected")) {
         scene.deleteSelected();
+        selectedIntersection = nullptr;
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Delete All")) {
+        scene.clear();
+        selectedIntersection = nullptr;
+    }
     ImGui::BeginChild("ObjectList", ImVec2(0, 200), true);
     for (auto& [id, obj] : scene.objects) {
         ImGui::PushID(static_cast<int>(id));
@@ -537,14 +606,24 @@ UIResult UI::render(Scene& scene,
 
     // Parameter-space view of the selected intersection curve.
     if (selectedIntersection) {
+        auto trimTexOf = [&](uint32_t sid) -> unsigned int {
+            auto o = scene.findById(sid);
+            if (!o) return 0;
+            if (auto s = dynamic_cast<objects::SurfaceObject*>(o.get())) return s->trim.enabled ? s->trim.tex : 0;
+            if (auto t = dynamic_cast<objects::TorusObject*>(o.get()))   return t->trim.enabled ? t->trim.tex : 0;
+            return 0;
+        };
         ImGui::Begin("Intersection parameter space");
-        auto drawPlot = [&](const char* label, const std::vector<UV>& pts, bool closed) {
+        auto drawPlot = [&](const char* label, const std::vector<UV>& pts, bool closed, unsigned int tex) {
             ImGui::Text("%s", label);
             ImDrawList* dl = ImGui::GetWindowDrawList();
             ImVec2 o = ImGui::GetCursorScreenPos();
             const float sz = 256.0f;
             const ImU32 border = IM_COL32(120, 120, 120, 255);
             const ImU32 col    = IM_COL32(255, 160, 40, 255);
+            if (tex)
+                dl->AddImage((ImTextureID)(intptr_t)tex, o, ImVec2(o.x + sz, o.y + sz),
+                             ImVec2(0, 1), ImVec2(1, 0));
             dl->AddRect(o, ImVec2(o.x + sz, o.y + sz), border);
             auto pt = [&](const UV& q) {
                 return ImVec2(o.x + (float)q.u * sz, o.y + (1.0f - (float)q.v) * sz);
@@ -559,8 +638,10 @@ UIResult UI::render(Scene& scene,
                 dl->AddLine(pt(pts.back()), pt(pts.front()), col, 1.5f);
             ImGui::Dummy(ImVec2(sz, sz));
         };
-        drawPlot("Surface A", selectedIntersection->paramA, selectedIntersection->closed);
-        drawPlot("Surface B", selectedIntersection->paramB, selectedIntersection->closed);
+        drawPlot("Surface A", selectedIntersection->paramA, selectedIntersection->closed,
+                 trimTexOf(selectedIntersection->surfaceAId));
+        drawPlot("Surface B", selectedIntersection->paramB, selectedIntersection->closed,
+                 trimTexOf(selectedIntersection->surfaceBId));
         ImGui::End();
     }
 

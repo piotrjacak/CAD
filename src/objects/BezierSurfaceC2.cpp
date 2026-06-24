@@ -111,6 +111,16 @@ void BezierSurfaceC2::render(const RenderContext& ctx) {
         if (isSelected) ctx.bezierSurfaceC2Shader->setVec3("uColor", 0.7f, 0.8f, 1.0f);
         else            ctx.bezierSurfaceC2Shader->setVec3("uColor", 1.0f, 1.0f, 1.0f);
 
+        // Trimming
+        ctx.bezierSurfaceC2Shader->setInt("patchesU", patchesU);
+        ctx.bezierSurfaceC2Shader->setInt("patchesV", patchesV);
+        ctx.bezierSurfaceC2Shader->setInt("trimEnabled", trim.enabled ? 1 : 0);
+        if (trim.enabled && trim.tex) {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, trim.tex);
+            ctx.bezierSurfaceC2Shader->setInt("trimTex", 0);
+        }
+
         glPatchParameteri(GL_PATCH_VERTICES, 16);
         void* patchOffset = (void*)(static_cast<size_t>(meshLineIndexCount) * sizeof(unsigned int));
 
@@ -186,7 +196,7 @@ std::shared_ptr<BezierSurfaceC2> BezierSurfaceC2::createCylinder(
     surface->topology = Topology::Cylinder;
     surface->patchesU = patchesU;
     surface->patchesV = patchesV;
-    surface->gridU = patchesU;            // cyclic, no margin in U for cylinder
+    surface->gridU = patchesU;            // cyclic
     surface->gridV = patchesV + 3;
     surface->controlPoints.reserve(static_cast<size_t>(surface->gridU) * surface->gridV);
 
