@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <ProjectGuid>{5783E3B1-184A-41BF-B3EC-91501A02A78F}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>CAD</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>NotSet</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+
+  <!-- Wyjście w bin/ i obj/ (oba ignorowane przez git) -->
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Configuration)\</IntDir>
+    <TargetName>cad</TargetName>
+    <!-- F5 uruchamia z src/, bo stamtąd ładowane są shadery -->
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)src\</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+
+  <!-- Wspólne ustawienia kompilacji i linkowania -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <ConformanceMode>false</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <!-- pliki źródłowe w UTF-8 (polskie komentarze) -->
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;opengl32.lib;kernel32.lib;user32.lib;gdi32.lib;shell32.lib;comdlg32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <!-- jak w tasks.json: glfw3.lib jest zbudowane z /MD -->
+      <IgnoreSpecificDefaultLibraries>MSVCRT</IgnoreSpecificDefaultLibraries>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\Application.cpp" />
+    <ClCompile Include="src\FileDialog.cpp" />
+    <ClCompile Include="src\InputHandler.cpp" />
+    <ClCompile Include="src\Intersection.cpp" />
+    <ClCompile Include="src\ParametricSurface.cpp" />
+    <ClCompile Include="src\Renderer.cpp" />
+    <ClCompile Include="src\Scene.cpp" />
+    <ClCompile Include="src\SceneIO.cpp" />
+    <ClCompile Include="src\Trim.cpp" />
+    <ClCompile Include="src\UI.cpp" />
+    <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\matrices.cpp" />
+    <ClCompile Include="src\glad.c" />
+    <ClCompile Include="src\objects\BezierCurveC0.cpp" />
+    <ClCompile Include="src\objects\BezierCurveC2.cpp" />
+    <ClCompile Include="src\objects\BezierSurfaceC0.cpp" />
+    <ClCompile Include="src\objects\BezierSurfaceC2.cpp" />
+    <ClCompile Include="src\objects\CurveObject.cpp" />
+    <ClCompile Include="src\objects\GregoryFillSurface.cpp" />
+    <ClCompile Include="src\objects\InterpolatingCurveC2.cpp" />
+    <ClCompile Include="src\objects\IntersectionCurveObject.cpp" />
+    <ClCompile Include="src\objects\PointObject.cpp" />
+    <ClCompile Include="src\objects\SceneObject.cpp" />
+    <ClCompile Include="src\objects\SurfaceObject.cpp" />
+    <ClCompile Include="src\objects\TorusObject.cpp" />
+    <ClCompile Include="src\imgui\imgui.cpp" />
+    <ClCompile Include="src\imgui\imgui_demo.cpp" />
+    <ClCompile Include="src\imgui\imgui_draw.cpp" />
+    <ClCompile Include="src\imgui\imgui_impl_glfw.cpp" />
+    <ClCompile Include="src\imgui\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="src\imgui\imgui_tables.cpp" />
+    <ClCompile Include="src\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="src\paths\HeightMap.cpp" />
+    <ClCompile Include="src\paths\PathGenerator.cpp" />
+    <ClCompile Include="src\paths\PathWriter.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\Application.h" />
+    <ClInclude Include="src\FileDialog.h" />
+    <ClInclude Include="src\InputHandler.h" />
+    <ClInclude Include="src\Intersection.h" />
+    <ClInclude Include="src\ParametricSurface.h" />
+    <ClInclude Include="src\Renderer.h" />
+    <ClInclude Include="src\Scene.h" />
+    <ClInclude Include="src\SceneIO.h" />
+    <ClInclude Include="src\StereoParams.h" />
+    <ClInclude Include="src\Trim.h" />
+    <ClInclude Include="src\UI.h" />
+    <ClInclude Include="src\matrices.h" />
+    <ClInclude Include="src\shader.h" />
+    <ClInclude Include="src\core\pmath\Mat4.h" />
+    <ClInclude Include="src\core\pmath\Utils.h" />
+    <ClInclude Include="src\core\pmath\Vec3.h" />
+    <ClInclude Include="src\core\pmath\Vec4.h" />
+    <ClInclude Include="src\core\pmath\pmath.h" />
+    <ClInclude Include="src\objects\BezierCurveC0.h" />
+    <ClInclude Include="src\objects\BezierCurveC2.h" />
+    <ClInclude Include="src\objects\BezierSurfaceC0.h" />
+    <ClInclude Include="src\objects\BezierSurfaceC2.h" />
+    <ClInclude Include="src\objects\CurveObject.h" />
+    <ClInclude Include="src\objects\GregoryFillSurface.h" />
+    <ClInclude Include="src\objects\InterpolatingCurveC2.h" />
+    <ClInclude Include="src\objects\IntersectionCurveObject.h" />
+    <ClInclude Include="src\objects\PointObject.h" />
+    <ClInclude Include="src\objects\SceneObject.h" />
+    <ClInclude Include="src\objects\SurfaceObject.h" />
+    <ClInclude Include="src\objects\Torus.h" />
+    <ClInclude Include="src\objects\TorusObject.h" />
+    <ClInclude Include="src\objects\TrimState.h" />
+    <ClInclude Include="src\imgui\imconfig.h" />
+    <ClInclude Include="src\imgui\imgui.h" />
+    <ClInclude Include="src\imgui\imgui_impl_glfw.h" />
+    <ClInclude Include="src\imgui\imgui_impl_opengl3.h" />
+    <ClInclude Include="src\imgui\imgui_impl_opengl3_loader.h" />
+    <ClInclude Include="src\imgui\imgui_internal.h" />
+    <ClInclude Include="src\imgui\imstb_rectpack.h" />
+    <ClInclude Include="src\imgui\imstb_textedit.h" />
+    <ClInclude Include="src\imgui\imstb_truetype.h" />
+    <ClInclude Include="src\paths\HeightMap.h" />
+    <ClInclude Include="src\paths\Machine.h" />
+    <ClInclude Include="src\paths\PathGenerator.h" />
+    <ClInclude Include="src\paths\PathWriter.h" />
+  </ItemGroup>
+
+  <!-- Shadery: tylko do podglądu w IDE, ładowane w czasie działania z src/ -->
+  <ItemGroup>
+    <None Include="src\anaglyphComposite.fs" />
+    <None Include="src\anaglyphComposite.vs" />
+    <None Include="src\bezierShader.fs" />
+    <None Include="src\bezierShader.tcs" />
+    <None Include="src\bezierShader.tes" />
+    <None Include="src\bezierShader.vs" />
+    <None Include="src\bezierSurface.fs" />
+    <None Include="src\bezierSurface.tes" />
+    <None Include="src\bezierSurface.vs" />
+    <None Include="src\bezierSurfaceC0.tcs" />
+    <None Include="src\bezierSurfaceC2.tcs" />
+    <None Include="src\cursorShader.fs" />
+    <None Include="src\cursorShader.vs" />
+    <None Include="src\gregory.fs" />
+    <None Include="src\gregory.tcs" />
+    <None Include="src\gregory.tes" />
+    <None Include="src\gregory.vs" />
+    <None Include="src\shader.fs" />
+    <None Include="src\shader.vs" />
+    <None Include="README.md" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

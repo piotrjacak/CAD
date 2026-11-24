@@ -40,4 +40,6 @@ private:
     int   intersectionSamples = 20000;
     bool  intersectionUseCursor = false;
     int   intersectionSplinePoints = 30; // target points when converting to a spline
+
+    std::string pathsLog; // komunikat po generowaniu ścieżek
 };

@@ -19,6 +19,7 @@
 #include "Trim.h"
 #include "SceneIO.h"
 #include "FileDialog.h"
+#include "paths/PathGenerator.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -601,6 +602,12 @@ UIResult UI::render(Scene& scene,
         ImGui::SliderFloat("Eye Separation",      &stereo.eyeSep,      0.001f, 0.5f);
         ImGui::SliderFloat("Convergence Distance", &stereo.convergence, 0.5f,  20.0f);
     }
+
+    // Ścieżki frezowania (zapis do cad/CAD/paths)
+    ImGui::Separator();
+    if (ImGui::Button("Generuj sciezki"))
+        pathsLog = paths::generatePaths(scene);
+    ImGui::TextUnformatted(pathsLog.c_str());
 
     ImGui::End();
 

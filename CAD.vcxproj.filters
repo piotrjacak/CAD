@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="shaders">
+      <UniqueIdentifier>{CAB269B4-C20D-4CC4-8547-F02DA6BA7405}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{F0E307B7-B793-40DD-9665-691D1D7608E9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{B6B48EC7-B064-4A93-B016-7601BF370848}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core\pmath">
+      <UniqueIdentifier>{8DA57606-650C-456A-B0D1-DB2253EFF1C1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\imgui">
+      <UniqueIdentifier>{5C199D31-A56F-4B66-8524-69D8D7545F80}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\objects">
+      <UniqueIdentifier>{09D37AF5-8E42-40E8-B36D-37AE2C7FBC43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\paths">
+      <UniqueIdentifier>{91677973-3F49-4C28-93AC-11ADFF5176C5}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Application.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\FileDialog.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\InputHandler.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Intersection.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ParametricSurface.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Renderer.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Scene.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SceneIO.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Trim.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\UI.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\matrices.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\glad.c">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\BezierCurveC0.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\BezierCurveC2.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\BezierSurfaceC0.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\BezierSurfaceC2.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\CurveObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\GregoryFillSurface.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\InterpolatingCurveC2.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\IntersectionCurveObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\PointObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\SceneObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\SurfaceObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\objects\TorusObject.cpp">
+      <Filter>src\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_demo.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_draw.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_impl_glfw.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_impl_opengl3.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_tables.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\imgui\imgui_widgets.cpp">
+      <Filter>src\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\paths\HeightMap.cpp">
+      <Filter>src\paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\paths\PathGenerator.cpp">
+      <Filter>src\paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\paths\PathWriter.cpp">
+      <Filter>src\paths</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\Application.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\FileDialog.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\InputHandler.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Intersection.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ParametricSurface.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Renderer.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Scene.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SceneIO.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StereoParams.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Trim.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UI.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\matrices.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\shader.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\pmath\Mat4.h">
+      <Filter>src\core\pmath</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\pmath\Utils.h">
+      <Filter>src\core\pmath</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\pmath\Vec3.h">
+      <Filter>src\core\pmath</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\pmath\Vec4.h">
+      <Filter>src\core\pmath</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\pmath\pmath.h">
+      <Filter>src\core\pmath</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\BezierCurveC0.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\BezierCurveC2.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\BezierSurfaceC0.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\BezierSurfaceC2.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\CurveObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\GregoryFillSurface.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\InterpolatingCurveC2.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\IntersectionCurveObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\PointObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\SceneObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\SurfaceObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\Torus.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\TorusObject.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\objects\TrimState.h">
+      <Filter>src\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imconfig.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imgui.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imgui_impl_glfw.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imgui_impl_opengl3.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imgui_impl_opengl3_loader.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imgui_internal.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imstb_rectpack.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imstb_textedit.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\imgui\imstb_truetype.h">
+      <Filter>src\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\paths\HeightMap.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\paths\Machine.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\paths\PathGenerator.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\paths\PathWriter.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\anaglyphComposite.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\anaglyphComposite.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierShader.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierShader.tcs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierShader.tes">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierShader.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierSurface.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierSurface.tes">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierSurface.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierSurfaceC0.tcs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\bezierSurfaceC2.tcs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\cursorShader.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\cursorShader.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\gregory.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\gregory.tcs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\gregory.tes">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\gregory.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\shader.fs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="src\shader.vs">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="README.md" />
+  </ItemGroup>
+</Project>
