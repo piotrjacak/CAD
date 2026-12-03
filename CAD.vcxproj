@@ -126,7 +126,9 @@
     <ClCompile Include="src\imgui\imgui_impl_opengl3.cpp" />
     <ClCompile Include="src\imgui\imgui_tables.cpp" />
     <ClCompile Include="src\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="src\paths\BallPath.cpp" />
     <ClCompile Include="src\paths\HeightMap.cpp" />
+    <ClCompile Include="src\paths\OffsetPiece.cpp" />
     <ClCompile Include="src\paths\PathGenerator.cpp" />
     <ClCompile Include="src\paths\PathWriter.cpp" />
   </ItemGroup>
@@ -173,8 +175,10 @@
     <ClInclude Include="src\imgui\imstb_rectpack.h" />
     <ClInclude Include="src\imgui\imstb_textedit.h" />
     <ClInclude Include="src\imgui\imstb_truetype.h" />
+    <ClInclude Include="src\paths\BallPath.h" />
     <ClInclude Include="src\paths\HeightMap.h" />
     <ClInclude Include="src\paths\Machine.h" />
+    <ClInclude Include="src\paths\OffsetPiece.h" />
     <ClInclude Include="src\paths\PathGenerator.h" />
     <ClInclude Include="src\paths\PathWriter.h" />
   </ItemGroup>

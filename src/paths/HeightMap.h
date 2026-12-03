@@ -6,23 +6,20 @@
 
 namespace paths {
 
-// Mapa wysokości modelu: siatka n x n komórek nad całym klockiem.
-// Każda komórka pamięta najwyższe Z modelu nad nią (podstawka = baseZ).
+
 class HeightMap {
 public:
-    double cell = 0.5;  // rozmiar komórki [mm]
-    int n = 0;          // liczba komórek w X i w Y
-    double minXY = 0.0; // współrzędna lewego dolnego rogu siatki
+    double cell = 0.5;
+    int n = 0;
+    double minXY = 0.0; // lewy dolny róg mapy
     double baseZ = 0.0;
     std::vector<double> h;
 
-    // Gęste próbkowanie powierzchni i zapamiętanie najwyższego punktu w każdej komórce
     void build(const std::vector<const ParametricSurface*>& surfaces, const Machine& m);
 
-    // "Opuszczanie freza na mapę": najniższe Z czubka, przy którym frez w (x, y)
-    // nie wchodzi w model ani w podstawkę.
-    double ballTipZ(double x, double y, double r) const; // frez kulisty o promieniu r
-    double flatTipZ(double x, double y, double r) const; // frez płaski o promieniu r
+    // najniższe Z freza gdzie frez nie wchodzi w model
+    double ballTipZ(double x, double y, double r) const;
+    double flatTipZ(double x, double y, double r) const;
 
 private:
     int index(double c) const { return (int)std::floor((c - minXY) / cell); }
@@ -30,7 +27,10 @@ private:
     double at(int i, int j) const { return h[(size_t)j * n + i]; }
 };
 
-// Środek obrysu modelu -> środek klocka (ustawia m.offX, m.offY)
 void centerModel(const std::vector<const ParametricSurface*>& surfaces, Machine& m);
+
+void maxDerivatives(const ParametricSurface* s, double& maxDu, double& maxDv);
+
+HeightMap mergeMaps(const std::vector<HeightMap>& maps, int skipA, int skipB = -1);
 
 } // namespace paths

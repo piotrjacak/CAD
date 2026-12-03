@@ -16,6 +16,24 @@ void centerModel(const std::vector<const ParametricSurface*>& surfaces, Machine&
     m.offY = m.scale * 0.5 * (minZ + maxZ);
 }
 
+void maxDerivatives(const ParametricSurface* s, double& maxDu, double& maxDv) {
+    maxDu = maxDv = 0.0;
+    for (int a = 0; a <= 32; ++a)
+        for (int b = 0; b <= 32; ++b) {
+            maxDu = std::max(maxDu, (double)s->du(a / 32.0, b / 32.0).length());
+            maxDv = std::max(maxDv, (double)s->dv(a / 32.0, b / 32.0).length());
+        }
+}
+
+HeightMap mergeMaps(const std::vector<HeightMap>& maps, int skipA, int skipB) {
+    HeightMap out = maps[0];
+    std::fill(out.h.begin(), out.h.end(), out.baseZ);
+    for (size_t k = 0; k < maps.size(); ++k)
+        if ((int)k != skipA && (int)k != skipB)
+            for (size_t i = 0; i < out.h.size(); ++i) out.h[i] = std::max(out.h[i], maps[k].h[i]);
+    return out;
+}
+
 void HeightMap::build(const std::vector<const ParametricSurface*>& surfaces, const Machine& m) {
     n = (int)std::lround(m.blockSize / cell);
     minXY = -0.5 * m.blockSize;
@@ -23,13 +41,10 @@ void HeightMap::build(const std::vector<const ParametricSurface*>& surfaces, con
     h.assign((size_t)n * n, baseZ);
 
     for (const ParametricSurface* s : surfaces) {
-        // Liczba próbek: najdłuższa pochodna [mm] / pół komórki -> kolejne próbki bliżej niż pół komórki
-        double maxDu = 0.0, maxDv = 0.0;
-        for (int a = 0; a <= 32; ++a)
-            for (int b = 0; b <= 32; ++b) {
-                maxDu = std::max(maxDu, (double)s->du(a / 32.0, b / 32.0).length());
-                maxDv = std::max(maxDv, (double)s->dv(a / 32.0, b / 32.0).length());
-            }
+        // liczba próbek wzdłuż u i v (mierzona pochodnymi)
+        double maxDu, maxDv;
+        maxDerivatives(s, maxDu, maxDv);
+
         int nu = (int)std::ceil(maxDu * m.scale / (0.5 * cell));
         int nv = (int)std::ceil(maxDv * m.scale / (0.5 * cell));
 
@@ -45,14 +60,14 @@ void HeightMap::build(const std::vector<const ParametricSurface*>& surfaces, con
 }
 
 double HeightMap::ballTipZ(double x, double y, double r) const {
-    // Dla każdej komórki pod kulką: jak wysoko musi być czubek, żeby kulka tylko jej dotykała.
-    // Kulka w odległości d od osi ma spód wyżej o r - sqrt(r^2 - d^2). Wynik to maksimum.
     double best = baseZ;
     int i0 = std::max(0, index(x - r)), i1 = std::min(n - 1, index(x + r));
     int j0 = std::max(0, index(y - r)), j1 = std::min(n - 1, index(y + r));
     for (int j = j0; j <= j1; ++j)
         for (int i = i0; i <= i1; ++i) {
-            double dx = center(i) - x, dy = center(j) - y;
+            // odleglosc do najblizszego punktu kratki
+            double dx = std::max(0.0, std::abs(center(i) - x) - 0.5 * cell);
+            double dy = std::max(0.0, std::abs(center(j) - y) - 0.5 * cell);
             double d2 = dx * dx + dy * dy;
             if (d2 <= r * r) best = std::max(best, at(i, j) - (r - std::sqrt(r * r - d2)));
         }
@@ -60,7 +75,6 @@ double HeightMap::ballTipZ(double x, double y, double r) const {
 }
 
 double HeightMap::flatTipZ(double x, double y, double r) const {
-    // Płaskie dno dotyka najwyższej komórki pod sobą
     double best = baseZ;
     int i0 = std::max(0, index(x - r)), i1 = std::min(n - 1, index(x + r));
     int j0 = std::max(0, index(y - r)), j1 = std::min(n - 1, index(y + r));

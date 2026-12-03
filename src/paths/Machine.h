@@ -3,26 +3,28 @@
 
 namespace paths {
 
-// Punkt / wektor w układzie frezarki [mm]
+// wektor w układzie frezarki
 struct P3 {
     double x = 0.0, y = 0.0, z = 0.0;
 };
 
-// Ustawienie modelu na klocku.
-// Model: oś Y w górę, podstawka to płaszczyzna XZ, 1 jednostka = 1 cm.
-// Frezarka: oś Z w górę, środek układu na spodzie środka klocka.
-// Zamiana osi (x, y, z) -> (x, -z, y) zachowuje układ prawoskrętny.
+
+// model: os Y w gore, podstawka XZ, y=0 
+// frezarka: os Z w gore, podstawka XY, z=15
+// (x, y, z) -> (x, -z, y)
 struct Machine {
-    double scale = 10.0;        // mm na jednostkę modelu
-    double blockSize = 150.0;   // klocek 150 x 150 mm
-    double blockHeight = 50.0;  // wysokość klocka
-    double baseZ = 15.0;        // górna powierzchnia podstawki
-    double safeZ = 66.0;        // bezpieczna wysokość nad klockiem
-    double offX = 0.0, offY = 0.0; // przesunięcie wyśrodkowujące model
+    double scale = 10.0;
+    double blockSize = 150.0; 
+    double blockHeight = 50.0;
+    double baseZ = 15.0;        
+    double safeZ = 70.0;        // bezpieczna wysokosc nad klockiem
+    double offX = 0.0, offY = 0.0;
 
     P3 toMachine(const pmath::Vec3& p) const {
         return { scale * p.x + offX, -scale * p.z + offY, baseZ + scale * p.y };
     }
+
+    P3 dirToMachine(const pmath::Vec3& d) const { return { d.x, -d.z, d.y }; }
 };
 
 } // namespace paths

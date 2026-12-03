@@ -4,7 +4,7 @@
 namespace paths {
 
 bool PathWriter::save(const std::string& file) const {
-    FILE* f = std::fopen(file.c_str(), "wb"); // binarnie, żeby CRLF zapisał się dokładnie
+    FILE* f = std::fopen(file.c_str(), "wb");
     if (!f) return false;
     int n = 1;
     for (const P3& p : pts)

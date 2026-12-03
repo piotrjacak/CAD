@@ -120,7 +120,13 @@
     <ClCompile Include="src\imgui\imgui_widgets.cpp">
       <Filter>src\imgui</Filter>
     </ClCompile>
+    <ClCompile Include="src\paths\BallPath.cpp">
+      <Filter>src\paths</Filter>
+    </ClCompile>
     <ClCompile Include="src\paths\HeightMap.cpp">
+      <Filter>src\paths</Filter>
+    </ClCompile>
+    <ClCompile Include="src\paths\OffsetPiece.cpp">
       <Filter>src\paths</Filter>
     </ClCompile>
     <ClCompile Include="src\paths\PathGenerator.cpp">
@@ -254,10 +260,16 @@
     <ClInclude Include="src\imgui\imstb_truetype.h">
       <Filter>src\imgui</Filter>
     </ClInclude>
+    <ClInclude Include="src\paths\BallPath.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
     <ClInclude Include="src\paths\HeightMap.h">
       <Filter>src\paths</Filter>
     </ClInclude>
     <ClInclude Include="src\paths\Machine.h">
+      <Filter>src\paths</Filter>
+    </ClInclude>
+    <ClInclude Include="src\paths\OffsetPiece.h">
       <Filter>src\paths</Filter>
     </ClInclude>
     <ClInclude Include="src\paths\PathGenerator.h">

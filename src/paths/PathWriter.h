@@ -5,12 +5,12 @@
 
 namespace paths {
 
-// Ścieżka narzędzia: kolejne położenia czubka freza, zapisywane jako ruchy G01.
+
 class PathWriter {
 public:
     void add(double x, double y, double z) { pts.push_back(P3{ x, y, z }); }
 
-    // Zapis w formacie z lab1: "N<nr>G01X<x>Y<y>Z<z>", 3 miejsca po przecinku, CRLF
+    // "N<nr>G01X<x>Y<y>Z<z>", CRLF, .3f
     bool save(const std::string& file) const;
 
 private:
