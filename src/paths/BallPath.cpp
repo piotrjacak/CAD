@@ -10,7 +10,7 @@ BallPath::BallPath(const HeightMap& all, const Machine& m, double r)
 }
 
 void BallPath::moveTo(const P3& p, bool jump) {
-    if (!started) { // wjazd z boku: zjazd poza klockiem
+    if (!started) { // wjazd z boku
         w.add(p.x, -edge, m.safeZ);
         last = { p.x, -edge, m.baseZ };
         w.add(last.x, last.y, last.z);
@@ -30,7 +30,7 @@ void BallPath::moveTo(const P3& p, bool jump) {
 }
 
 PathWriter BallPath::finish() {
-    if (started) w.add(last.x, last.y, m.safeZ); // uniesienie
+    if (started) w.add(last.x, last.y, m.safeZ);
     return w;
 }
 

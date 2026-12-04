@@ -1,6 +1,6 @@
 # Generator ścieżek frezowania (PUSN, zadanie 2): wyjaśnienie kodu i stan prac
 
-Stan na 2026-12-03 (wieczór), po wygenerowaniu plików o 22:24.
+Stan na 2026-12-04, po wygenerowaniu plików o 9:17. Dokładna obwiednia F10 jest zrobiona i przetestowana w lab1.
 
 Plik jest po to, żeby na innym komputerze, w nowej sesji, odtworzyć kontekst:
 - co robimy,
@@ -104,7 +104,7 @@ Pliki trafiają do `CAD/paths/` po kliknięciu przycisku w CAD.
 |---|---|---|---|---|---|
 | `1.k16` | K16 | zgrubna: 2 warstwy (Z 33 i 16), linie wzdłuż X | 6843 | 16–70 | 7,4 m |
 | `2.f10` | F10 | podstawka: grzebień z obu stron aż do modelu | 101 | 15–70 | 4,8 m |
-| `3.f10` | F10 | obwiednia: kontur wokół modelu na Z 15 | 877 | 15–70 | 0,7 m |
+| `3.f10` | F10 | obwiednia na Z 15: oś freza w odległości R od krzywej przecięcia modelu z podstawką | 921 | 15–70 | 0,7 m |
 | `4.k08` | K08 | dokładna: linie po płatach (3a) i krzywe przecięć (3b) | 36803 | 15–70 | 18,6 m |
 
 Każdy plik zaczyna się w punkcie (0, 0, 70) i kończy na Z 70. Do zipa idą tylko te 4 pliki, a nazwa zipa to login.
@@ -171,14 +171,14 @@ Te trzy etapy były już wyjaśnione wcześniej; krótkie przypomnienie jest w [
 
 | # | Część | Gdzie | Długość | Trudność |
 |---|---|---|---|---|
-| 0 | Zmiany w etapach 3–5 | `Machine.h`, `HeightMap.cpp`, `PathGenerator.h` | krótka (~30 linii) | łatwa |
+| 0 | Zmiany w etapach 3–5 + dokładna obwiednia F10 | `Machine.h`, `HeightMap.cpp`, `PathGenerator.h`, `PathGenerator.cpp:72` | krótka (~30 linii) + obwiednia (~75 linii) | łatwa, obwiednia średnia |
 | 1 | Przejazdy kulki: `BallPath` | `BallPath.h/.cpp` | krótka (~40 linii) | łatwa |
-| 2 | K08 po parametryzacji: `outwardSign` + `finishK08` | `PathGenerator.cpp:121`, `:223` | średnia (~65 linii) | średnia+ |
-| 3 | Obrót kulki wokół ostrej krawędzi | `PathGenerator.cpp:277` | krótka (~15 linii) | średnia |
+| 2 | K08 po parametryzacji: `outwardSign` + `finishK08` | `PathGenerator.cpp:149`, `:256` | średnia (~65 linii) | średnia+ |
+| 3 | Obrót kulki wokół ostrej krawędzi | `PathGenerator.cpp:311` | krótka (~15 linii) | średnia |
 | 4 | Idea krzywych przecięć + `OffsetPiece` | `OffsetPiece.h/.cpp` | średnia (~40 linii) | **trudna** |
-| 5 | Budowa kawałków odsuniętych płatów | `PathGenerator.cpp:139` | średnia (~30 linii) | średnia+ |
-| 6 | Szukanie krzywych i filtrowanie punktów | `PathGenerator.cpp:172` | średnia (~30 linii) | **trudna** |
-| 7 | Kolejność odcinków + `generatePaths` | `PathGenerator.cpp:204`, `:304` | krótka (~35 linii) | łatwa |
+| 5 | Budowa kawałków odsuniętych płatów | `PathGenerator.cpp:170` | średnia (~30 linii) | średnia+ |
+| 6 | Szukanie krzywych i filtrowanie punktów | `PathGenerator.cpp:205` | średnia (~30 linii) | **trudna** |
+| 7 | Kolejność odcinków + `generatePaths` | `PathGenerator.cpp:237`, `:338` | krótka (~35 linii) | łatwa |
 
 Najtrudniejsze są części 4 i 6. Część 4 to głównie geometria: dlaczego przy płatach C0 potrzebne są rurki wokół krawędzi. Część 6 opiera się na algorytmie przecięć z MG1.
 
@@ -193,6 +193,7 @@ Najtrudniejsze są części 4 i 6. Część 4 to głównie geometria: dlaczego p
 | 3 | osobne mapy płatów i `mergeMaps` | `HeightMap.cpp`, `generatePaths` | K08 potrzebuje mapy „modelu bez danego płatu” |
 | 4 | `ballTipZ` liczy do najbliższego punktu kratki | `HeightMap.cpp` | poprawka wcięcia K08 |
 | 5 | F10 w dwóch plikach | `PathGenerator.h/.cpp` | układ plików jak w przykładzie z samolotem |
+| 6 | dokładna obwiednia F10 (2026-12-04) | `PathGenerator.h/.cpp` | obwiednia według krzywej przecięcia z podstawką; znika uskok przy podstawie modelu |
 
 K16 się nie zmienił.
 
@@ -350,7 +351,7 @@ Kulka stoi o 0,18 mm wyżej.
 - **K08:** wcięć głębszych niż 0,01 mm już nie ma; wcześniej dochodziły do 0,05 mm.
 - **Koszt:** przy stromych ścianach innych płatów kulka jest podnoszona bardziej, bo na stromej ścianie 0,25 mm w bok to kilka milimetrów w pionie. Przy stykach płatów zostaje więc trochę więcej materiału: ponad 0,5 mm na 1,2 mm², najwyżej 0,84 mm.
 - **K16:** jedzie najwyżej kilka dziesiątych milimetra wyżej, co przy naddatku 1 mm nie ma znaczenia.
-- **`flatTipZ` (F10) bez zmian.** F10 sprawdza model z zapasem 0,75 mm (`flatR + 0.75`). Liczenie od środka kratki myli się najwyżej o pół jej przekątnej, czyli ok. 0,35 mm, więc ten zapas to pokrywa.
+- **`flatTipZ` (grzebień F10) bez zmian.** Grzebień sprawdza model z zapasem 0,75 mm (`flatR + 0.75`). Liczenie od środka kratki myli się najwyżej o pół jej przekątnej, czyli ok. 0,35 mm, więc ten zapas to pokrywa.
 
 ### 5. F10 w dwóch plikach
 
@@ -360,16 +361,131 @@ Kulka stoi o 0,18 mm wyżej.
 // PathGenerator.h
 const double flatR = 5.0; // promien F10
 
-// czy F10 postawiony na podstawce w (x, y) wchodzi w model (zapas 0.75 mm)
+// czy F10 wchodzi w model
 inline bool nearModel(const HeightMap& hm, const Machine& m, double x, double y) {
     return hm.flatTipZ(x, y, flatR + 0.75) > m.baseZ + 1e-6;
 }
 ```
 
-- **`nearModel`** odpowiada na pytanie: czy frez F10 postawiony na podstawce w (x, y) wchodzi w model? Wcześniej była to lambda w `flatF10`. Teraz potrzebują jej dwie funkcje, więc jest zwykłą krótką funkcją w nagłówku.
+- **`nearModel`** odpowiada na pytanie: czy frez F10 postawiony na podstawce w (x, y) wchodzi w model (z zapasem 0,75 mm)? Wcześniej była to lambda w `flatF10`. Przy rozdzieleniu plików potrzebowały jej dwie funkcje, więc stała się krótką funkcją w nagłówku. Od zmiany obwiedni (punkt 6) używa jej już tylko grzebień.
 - **`baseF10`:** start (0, 0, 70) i grzebień, zapis do `2.f10`.
-- **`contourF10`:** start (0, 0, 70) i kontur Moore'a, zapis do `3.f10`. Algorytm się nie zmienił, doszedł tylko własny punkt startowy, bo każdy plik musi zaczynać się bezpiecznie nad materiałem.
+- **`contourF10`:** start (0, 0, 70) i obwiednia, zapis do `3.f10`. Przy rozdzieleniu plików był to jeszcze stary kontur po kratkach mapy. Obecną, dokładną wersję opisuje punkt 6.
 - **`generatePaths`** zapisuje teraz `1.k16`, `2.f10`, `3.f10` i `4.k08`.
+
+### 6. Dokładna obwiednia F10 (`contourF10`, `PathGenerator.cpp:72`)
+
+**Co było źle.** Stara obwiednia jechała po brzegu kratek mapy, w których `nearModel` mówił „frez wchodzi w model” (kontur Moore'a).
+- Przez kratki 0,5 mm i zapas 0,75 mm oś freza była 5,25–6,5 mm od modelu, a nie 5 mm.
+- Przy samym modelu zostawał więc na podstawce pasek materiału szerokości 0,5–1,5 mm i wysokości zwykle 1–2 mm.
+- K08 go nie zbierał: kulka r = 4 nie wchodzi w ostry kąt ściana–podstawka.
+- W lab1 było to widać jako uskok przy podstawie kadłuba (test użytkownika 2026-12-04). Krawędź była też schodkowa, bo szła po kratkach.
+
+**Idea.** 2.pdf mówi, że obwiednia ma iść „według krzywej przecięcia obiektu z podstawką”.
+- Model to płaskorzeźba: każdy płat ma płaski spód na Z 15. Krzywa przecięcia z podstawką to po prostu **obrys spodu modelu**.
+- Oś freza ma jechać **dokładnie w odległości R = 5 od tej krzywej**. Wtedy bok freza dotyka modelu przy samej podstawce i nie zostaje żaden pasek.
+- Obrazowo: frez toczy się wokół modelu jak moneta obtaczana wokół drugiej monety, cały czas jej dotykając.
+
+```
+   widok z góry, Z = 15
+
+            ________________
+           /                \          o   oś freza
+          |   obrys spodu    |<--R-->  o   zawsze R od najbliższego
+          |     modelu       |         o   punktu obrysu
+           \________________/
+                   ^
+                   R
+                   o  p0 (start, pod najniższym punktem)
+```
+
+**Krok 1: punkty obrysu.** Najpierw zbieram punkty modelu, które leżą na podstawce.
+
+```cpp
+std::map<std::pair<int, int>, std::vector<P3>> grid;
+P3 low{ 0.0, 1e30, 0.0 };
+for (size_t s = 0; s < surfaces.size(); ++s) {
+    double maxDu, maxDv;
+    maxDerivatives(surfaces[s], maxDu, maxDv);
+    const int pu = patchesU[s], pv = patchesV[s];
+    const int nu = (int)std::ceil(maxDu * m.scale / pu / 0.25), nv = (int)std::ceil(maxDv * m.scale / pv / 0.25);
+    for (int i = 0; i < pu; ++i) // osobno kazdy plat Beziera
+        for (int a = 0; a <= nu; ++a)
+            for (int j = 0; j < pv; ++j)
+                for (int b = 0; b <= nv; ++b) {
+                    P3 p = m.toMachine(surfaces[s]->eval((i + (double)a / nu) / pu, (j + (double)b / nv) / pv));
+                    if (p.z > z + 1e-3) continue;
+                    grid[{ (int)std::floor(p.x), (int)std::floor(p.y) }].push_back(p);
+                    if (p.y < low.y) low = p;
+                }
+}
+```
+
+- **Próbkowanie** jest takie jak w mapie wysokości (`maxDerivatives`): sąsiednie punkty leżą najwyżej 0,25 mm od siebie.
+- **Każdy płat Béziera osobno, razem z brzegami** (a = 0…nu, b = 0…nv). Brzegi płatów Béziera to właśnie krawędzie spodu (np. styk spód–burta przy v = 0,25), więc punkty wypadają dokładnie na krawędzi, a nie obok niej.
+- **Na podstawce** to Z ≤ 15,001. Biorę cały spód, a nie tylko jego brzeg. Nie trzeba go wydzielać, bo dla freza stojącego na zewnątrz najbliższy punkt spodu i tak leży na brzegu.
+- **Kubełki 1 mm** (`grid`): klucz to (floor x, floor y). Szukając najbliższego punktu, przeglądam tylko kilka kubełków wokół freza, a nie wszystkie punkty.
+- **`low`:** punkt o najmniejszym Y, potrzebny do startu.
+
+**Krok 2: dwie pomocnicze lambdy.**
+- **`nearest(p)`:** najbliższy (w XY) punkt obrysu. Przegląda kubełki w kwadracie ±(R + 1,5) mm wokół p. To wystarcza, bo frez zawsze stoi ok. R od modelu.
+- **`onEnvelope(c)`:** przesuwa punkt c wzdłuż prostej od najbliższego punktu q tak, żeby |c − q| = R + 0,01.
+  - Po przesunięciu najbliższy może być już inny punkt, więc powtarzam to 3 razy.
+  - 0,01 mm zapasu chroni przed wcięciem przez zaokrąglenia (plik ma 3 miejsca po przecinku).
+
+```
+   q = najbliższy punkt obrysu
+   c = punkt po kroku       c'= q + (R + 0.01) * (c - q) / |c - q|
+
+   obrys ----*q------------
+              \
+               \  R + 0.01
+                \
+                 c'    (c leżał bliżej albo dalej na tej samej prostej)
+```
+
+**Krok 3: obchodzenie modelu.**
+
+```cpp
+const P3 p0{ low.x, low.y - R, z };
+w.add(p0.x, -edge, m.safeZ);
+w.add(p0.x, -edge, z);
+w.add(p0.x, p0.y, z);
+P3 p = p0;
+double len = 0.0;
+for (int it = 0; it < 20000; ++it) {
+    P3 q = nearest(p);
+    double d = std::hypot(p.x - q.x, p.y - q.y);
+    // krok wzdluz stycznej
+    P3 c = onEnvelope({ p.x - step * (p.y - q.y) / d, p.y + step * (p.x - q.x) / d, z });
+    len += std::hypot(c.x - p.x, c.y - p.y);
+    p = c;
+    w.add(p.x, p.y, z);
+    if (len > 10.0 && std::hypot(p.x - p0.x, p.y - p0.y) < step) break; // obwiednia zamknieta
+}
+w.add(p0.x, p0.y, z);
+w.add(p0.x, -edge, z);
+w.add(p0.x, -edge, m.safeZ);
+```
+
+1. **Start p0:** R pod najniższym punktem modelu. Tam frez na pewno stoi poza modelem i go dotyka.
+2. **Kierunek od modelu:** n = (p − q) / d, gdzie q = `nearest(p)`.
+3. **Kierunek jazdy:** t = (−n.y, n.x), czyli n obrócone o 90° w lewo. Model jest zawsze po lewej, a frez obchodzi go przeciwnie do ruchu wskazówek zegara. Na starcie n = (0, −1), więc t = (1, 0): frez rusza w prawo pod modelem.
+4. **Krok:** c = p + 0,5 · t, a potem `onEnvelope(c)`, czyli powrót na odległość R. Dalej to nowe p.
+5. **Koniec:** gdy po ponad 10 mm drogi frez jest bliżej niż 0,5 mm od startu. Te 10 mm są po to, żeby pętla nie skończyła się zaraz po wyjeździe ze startu. Limit 20 000 kroków (10 m) to tylko zabezpieczenie.
+
+**Co się dzieje na narożach obrysu:**
+- **Naroże wypukłe:** najbliższy punkt q stoi w miejscu, a kierunek n się obraca. Frez obtacza się po łuku o promieniu R wokół naroża.
+- **Kąt wklęsły:** frez R = 5 się w nim nie mieści. Dotyka obu ścian kąta i przechodzi dalej. Materiał w głębi kąta zostaje, ale żaden frez płaski R = 5 go nie zbierze.
+
+**Krok 4: wjazd i wyjazd** są takie jak w starej wersji:
+- (p0.x, −82, 70), zjazd na 15 poza klockiem, poziomo do p0;
+- po obiegu powrót do p0, tą samą drogą do (p0.x, −82, 15) i w górę na 70.
+
+Nad klockiem frez jedzie tylko poziomo na Z 15, więc nie ma ruchu w dół w materiał.
+
+**Co się nie zmieniło:** grzebień `2.f10` (dalej `nearModel` z zapasem 0,75), K16 i K08. Grzebień zatrzymuje się, zanim frez z zapasem 0,75 mm dotknąłby modelu, a obwiednia zbiera pas 0–10 mm od modelu (średnica freza). Pasy się więc nakładają. Symulacja w Pythonie potwierdza, że dalej niż 1,5 mm od modelu nic nie zostaje.
+
+**Wynik:** `3.f10` ma 921 linii, sama obwiednia ok. 455 mm. Sprawdzenia są w [sekcji 13](#13-wyniki-sprawdzeń).
 
 ---
 
@@ -524,7 +640,7 @@ W zygzaku następna linia zaczyna się tuż obok końca poprzedniej (linie są c
 
 ## Część 2: K08 po parametryzacji
 
-Kod: `outwardSign` w `PathGenerator.cpp:121` oraz `finishK08` w `PathGenerator.cpp:223`, z wyjątkiem fragmentu z łukiem, który opisuje część 3.
+Kod: `outwardSign` w `PathGenerator.cpp:149` oraz `finishK08` w `PathGenerator.cpp:256`, z wyjątkiem fragmentu z łukiem, który opisuje część 3.
 
 ### Idea z 2.pdf
 Kulka o promieniu r dotyka powierzchni w punkcie P, w którym normalna zewnętrzna (długości 1) to n.
@@ -680,7 +796,7 @@ Potem w tym samym pliku idą krzywe przecięć (część 7), a na końcu `finish
 
 ## Część 3: obrót kulki wokół ostrej krawędzi
 
-Kod: `PathGenerator.cpp:277`, wewnątrz pętli z części 2.
+Kod: `PathGenerator.cpp:311`, wewnątrz pętli z części 2.
 
 ### Problem
 Na załamaniu kadłuba (u = 0,5, ok. 12°) dwa kolejne punkty linii leżą tuż obok siebie, ale mają różne normalne n₁ i n₂. Środki kulki to C₁ = P + r · n₁ i C₂ = P + r · n₂. Kulka jedzie między nimi **prosto**, a prosta (cięciwa) przechodzi bliżej krawędzi niż r, więc kulka ścina krawędź:
@@ -835,7 +951,7 @@ pmath::Vec3 OffsetPiece::du(double a, double b) const {
 
 ## Część 5: budowa kawałków odsuniętych płatów
 
-Kod: `PathGenerator.cpp:139–170`, początek `cornersK08`.
+Kod: `PathGenerator.cpp:170–203`, początek `cornersK08`.
 
 ```cpp
 const double step = 0.02; // krok po krzywej [cm] (0.2 mm)
@@ -932,7 +1048,7 @@ Dodatkowo przy i = 1 rurki `EdgeV` na załamaniu dla j = 0, 2, 3, jeśli test wy
 
 ## Część 6: szukanie krzywych i filtrowanie punktów
 
-Kod: `PathGenerator.cpp:172–202`, a algorytm przecięć w `Intersection.cpp` (z MG1).
+Kod: `PathGenerator.cpp:205–235`, a algorytm przecięć w `Intersection.cpp` (z MG1).
 
 ```cpp
 std::vector<std::vector<P3>> segs; // odcinki krzywych (czubek kulki)
@@ -1020,7 +1136,7 @@ Każdy punkt krzywej to środek kulki w cm, w układzie modelu.
 
 ## Część 7: kolejność odcinków i `generatePaths`
 
-### Kolejność odcinków (`PathGenerator.cpp:204–220`)
+### Kolejność odcinków (`PathGenerator.cpp:237–253`)
 
 ```cpp
 std::vector<bool> used(segs.size(), false);
@@ -1050,7 +1166,7 @@ To metoda **zachłanna („najbliższy sąsiad”)**:
 
 Odcinki jednej linii styku stykają się końcami (część 6), więc metoda łączy je po kolei, a przejazd między nimi jest bardzo krótki. To nie jest najkrótsza możliwa trasa, ale jest prosta i wystarcza.
 
-### `generatePaths` (`PathGenerator.cpp:304`)
+### `generatePaths` (`PathGenerator.cpp:338`)
 Tę funkcję woła przycisk w `UI.cpp`. Zwraca tekst (log) do wyświetlenia.
 
 ```cpp
@@ -1096,7 +1212,7 @@ std::string generatePaths(Scene& scene) {
 ```cpp
 save(roughingK16(hm, m), "1.k16");
 save(baseF10(hm, m), "2.f10");
-save(contourF10(hm, m), "3.f10");
+save(contourF10(surfaces, patchesU, patchesV, m), "3.f10");
 save(finishK08(surfaces, patchesU, patchesV, maps, hm, m), "4.k08");
 ```
 
@@ -1129,7 +1245,7 @@ Wszystkie ruchy pionowo w dół (90°) to zjazdy **poza klockiem, 2 mm od niego*
 |---|---|---|
 | `1.k16` | 2 | linie 3 i 3423 |
 | `2.f10` | 1 | zjazd przed grzebieniem |
-| `3.f10` | 1 | zjazd przed wjazdem na kontur |
+| `3.f10` | 1 | zjazd przed wjazdem na obwiednię |
 | `4.k08` | 1 | linia 3 |
 
 ### Najbardziej strome zjazdy nad klockiem
@@ -1146,12 +1262,34 @@ Przy zjazdach K08 bardziej stromych niż 80°:
 
 Jest to więc prawie pionowo, ale nie pionowo, czyli dozwolone.
 
-### Obwiednia F10 (obecna, z kratek)
-- **Przy samym modelu,** 0,5–1,5 mm od niego, zostaje na podstawce wąski pasek, zwykle 1–2 mm wysokości. Na końcach kadłuba (X ≈ −62 i 54) dochodzi do 4,6 mm.
-- **Ponad 0,5 mm** zostaje na 144,5 mm².
-- **Dalej niż 2 mm od modelu** nie zostaje nic.
+### Materiał na podstawce przy modelu (obwiednia F10)
+Metoda:
+- **Wysokość materiału** na podstawce w kratkach 0,5 mm, w pasie 0–12 mm od rzutu modelu, po wszystkich plikach: K16, oba F10 i K08.
+- **Wcięcie F10:** najmniejsza odległość w poziomie od osi F10 na Z 15 do punktów modelu nad podstawką. Mniej niż 5 mm oznacza wcięcie.
+- Dla dokładnej obwiedni sprawdzone na plikach wygenerowanych przez program 2026-12-04 o 9:17.
 
-Porównanie z prototypem dokładnej obwiedni jest w [otwartych sprawach](#15-otwarte-sprawy).
+| | Stara obwiednia (kratki, Moore) | Dokładna obwiednia (obecna) |
+|---|---|---|
+| zostaje ponad 0,5 mm | 152 mm² | **18,5 mm²** |
+| pasek przy modelu | 0,5–1,5 mm szeroki, zwykle 1–2 mm wysoki, na końcach kadłuba do 4,6 mm | brak |
+| 1,5–2 mm od modelu | do 2,75 mm wysokości | nic |
+| wcięcie F10 w model | brak (oś ≥ 5,27 mm od modelu) | **brak** (oś ≥ 5,000 mm) |
+| krawędź | schodkowa | gładka |
+| `3.f10` | 877 linii | 921 linii, obwiednia ok. 455 mm |
+
+- **Gdzie zostaje te 18,5 mm²:** tylko w kątach wklęsłych obrysu, np. (32,5; 8,5) do 4,98 mm i (51; 15,5) do 4,61 mm. Frez R = 5 fizycznie tam nie wejdzie.
+- **Test w lab1 (2026-12-04):** uskok przy podstawie kadłuba zniknął, użytkownik potwierdził.
+
+**Odrzucona prostsza wersja:** zamiast nowej obwiedni można było zmienić jeden parametr, czyli zapas w `nearModel` (stara obwiednia i grzebień):
+
+| Zapas | Ponad 0,5 mm | F10 wcina się w model |
+|---|---|---|
+| 0,75 (obecny w grzebieniu) | 152 mm² | nie |
+| 0,5 | 75,75 mm² | 0,18 mm |
+| 0,25 | 24 mm² | 0,23 mm |
+| 0 | 18,75 mm² | 0,67 mm |
+
+Każdy mniejszy zapas wcinał F10 w model, a dopiero zapas 0 zbierał tyle co dokładna obwiednia. Dlatego zrobiona jest dokładna obwiednia, a zapas 0,75 został tylko dla grzebienia.
 
 ### Gęstość K08 względem przykładu prowadzącego (samolot)
 
@@ -1171,6 +1309,7 @@ Nasze linie są gęstsze w medianie, ale cała ścieżka jest krótsza. Nie jest
 | **Model C0 z MG1, a nie przerobiony na C2** | Prowadzący napisał, że model spełnia wymagania. Wersja C2 (`CAD/models/ship_c2.json`) była zrobiona, ale porzucona 2026-12-03, bo model robiony pod zadanie mógłby nie zostać przyjęty. Ostre krawędzie obsługujemy liniami wzdłuż nich (części 2–3). |
 | **Kąty wybiera K08 (krzywe przecięć), a nie osobny K01** | To decyzja użytkownika po teście starej wersji z K01, która dała dziwną ścieżkę i wgłębienie przy dziobie. Skutek: w kątach wklęsłych zostaje zaokrąglenie o promieniu 4 mm, takie jak po kulce K08. Kawałki krzywych zasłonięte trzecim płatem są pomijane. |
 | **F10 w dwóch plikach** (`2.f10` podstawka, `3.f10` obwiednia) | Decyzja użytkownika. Układ plików jak w przykładzie z samolotem, a każdy plik można osobno sprawdzić w symulatorze. |
+| **Obwiednia F10 dokładnie R od krzywej przecięcia z podstawką** | Wymóg 2.pdf. Stara obwiednia po kratkach zostawiała przy modelu pasek materiału (uskok w lab1). Mniejszy zapas w `nearModel` wcinał F10 w model (sekcja 13). W kątach wklęsłych obrysu zostaje materiał, bo frez R = 5 tam nie wejdzie. Decyzja użytkownika z 2026-12-04, przetestowane w lab1. |
 | **Bez podpisu** | W 2.pdf jest opcjonalny. |
 | **Spód płatów pomijany** | Leży na podstawce, kulka i tak by tam nie weszła. |
 | **Linie K08 przecinają załamanie kadłuba** | Model ma ostre krawędzie w obu kierunkach, więc jednym kierunkiem linii nie da się ich ominąć. Załamanie jest łagodne (12°), a obrót kulki (część 3) nie ścina krawędzi. Użytkownik zgodził się na to. |
@@ -1182,48 +1321,13 @@ Nasze linie są gęstsze w medianie, ale cała ścieżka jest krótsza. Nie jest
 
 ## 15. Otwarte sprawy
 
-### A. Dokładna obwiednia F10 (nie zrobiona, decyzja otwarta)
-- **Co jest teraz:** obwiednia to kontur kratek mapy (Moore, [dodatek](#16-dodatek-przypomnienie-etapów-35)). Wychodzi schodkowa i 0,5–1,5 mm od modelu, więc zostaje pasek materiału (sekcja 13).
-- **Co mówi 2.pdf:** obwiednia ma być „według krzywej przecięcia obiektu z podstawką”.
-- **Stan decyzji:** użytkownik napisał „Pewnie trzeba też poprawić”, ale potem poprosił tylko o rozdzielenie plików. Sprawa nie jest rozstrzygnięta.
-
-**Zaprojektowana metoda** (sprawdzona tylko prototypem w Pythonie):
-1. **Punkty modelu na podstawce:**
-   - Każdy płat próbkuję po płatach Béziera, razem z ich brzegami, co najwyżej co 0,25 mm.
-   - Zostawiam punkty z Z < baseZ + 0,001, czyli leżące na podstawce.
-   - Wkładam je do siatki kubełków 1 mm, żeby szybko znajdować najbliższy.
-2. **Start:** q₀ to najniższy (najmniejsze Y) punkt na podstawce, a p₀ = q₀ − (0, R), czyli środek freza tuż pod modelem.
-3. **Pętla co 0,5 mm:**
-   1. q = najbliższy punkt modelu do p;
-   2. n = (p − q) / |p − q|, czyli kierunek od modelu na zewnątrz;
-   3. t = (−n.y, n.x), kierunek jazdy: model zostaje po lewej;
-   4. p′ = p + 0,5 · t;
-   5. rzutowanie, 3 razy: q′ = najbliższy do p′, p′ = q′ + R′ · (p′ − q′)/|p′ − q′|, gdzie R′ = R + 0,01 (zapas 0,01 mm);
-   6. stop, gdy po przejechaniu ponad 10 mm wracamy blisko startu.
-4. **Wjazd i wyjazd:** przez (p₀.x, −edge), tak jak teraz: zjazd poza klockiem, wjazd z boku.
-5. **Grzebień `2.f10`:** bez zmian.
-
-**Wynik prototypu:** ponad 0,5 mm zostaje 17,25 mm² (teraz 144,5 mm²). Zostaje tylko w kątach wklęsłych obrysu, 6,5–8 mm od obwiedni, gdzie frez R = 5 fizycznie nie wejdzie.
-
-**Szkic w C++** (nie wpisany do kodu):
-
-```cpp
-// punkty modelu na podstawce (x, y) + kubelki 1 mm
-// p = p0; do {
-//     q = nearest(p); n = normalize(p - q); t = (-n.y, n.x);
-//     p = p + 0.5 * t;
-//     for 3x: q = nearest(p); p = q + (R + 0.01) * normalize(p - q);
-//     w.add(p.x, p.y, baseZ);
-// } while (!(dlugosc > 10 && |p - p0| < 0.5));
-```
-
-### B. Sprzątanie (do decyzji użytkownika, nic nie usunięte)
+### A. Sprzątanie (do decyzji użytkownika, nic nie usunięte)
 - **`CAD/models/ship_c2.json` i `CAD/tools/make_ship_c2.py`:** pozostałości po porzuconej wersji C2.
 - **`CAD/models/ship_scene (3).json`:** kopia identyczna z `cad/ship_scene (3).json`.
 - **`.vscode/tasks.json`:** nie ma w nim `src\paths\*.cpp`. Nie przeszkadza to, bo budujemy w VS2026 z `CAD.vcxproj`, ale budowanie z VS Code by nie przeszło.
 - **Stare pliki w `CAD/paths/`:** jeśli zostały `3.k08` albo `4.k01` z poprzednich wersji, nie należą do wyniku.
 
-### C. Oddanie
+### B. Oddanie
 Do zipa idą tylko 4 pliki: `1.k16`, `2.f10`, `3.f10` i `4.k08`. Nazwa zipa to login.
 
 ---
@@ -1258,14 +1362,11 @@ Do zipa idą tylko 4 pliki: `1.k16`, `2.f10`, `3.f10` i `4.k08`. Nazwa zipa to l
 - **`nearModel`:** `flatTipZ(x, y, R + 0,75) > baseZ`, czyli frez z zapasem 0,75 mm dotknąłby modelu.
 
 ### Obwiednia F10 (`contourF10`, `3.f10`)
-1. **Blokada:** kratka jest zajęta, jeśli `nearModel` w jej środku. Zajęte kratki to model poszerzony o promień freza z zapasem.
-2. **Start:** pierwsza zajęta kratka, szukając od dolnego wiersza i od lewej. Jej sąsiad z lewej i cała kolumna pod nią są wolne.
-3. **Śledzenie konturu (Moore):**
-   - 8 sąsiadów w kolejności W, NW, N, NE, E, SE, S, SW, czyli zgodnie z ruchem wskazówek zegara.
-   - Z bieżącej kratki szukam pierwszego zajętego sąsiada, zaczynając od kierunku po `back`, czyli po ostatniej wolnej kratce.
-   - Przechodzę do niego, a `back` to kierunek z nowej kratki do ostatnio sprawdzonej wolnej („backtrack”).
-   - Koniec, gdy wrócę do startu.
-4. **Ścieżka:** środki kratek brzegowych na Z 15.
-   - Wjazd od dołu: (cx(si), −82, 70), zjazd na 15 poza klockiem, potem do startu.
-   - Po obiegu powrót tą samą drogą i uniesienie na 70.
+Od 2026-12-04 jest to dokładna obwiednia, a pełny opis jest w [części 0, punkt 6](#6-dokładna-obwiednia-f10-contourf10-pathgeneratorcpp72). W skrócie:
+1. **Punkty modelu na podstawce** (Z ≤ 15,001), co najwyżej co 0,25 mm, w kubełkach 1 mm. To krzywa przecięcia modelu z podstawką.
+2. **Start:** p0 = R pod najniższym punktem modelu.
+3. **Obchodzenie co 0,5 mm:** krok wzdłuż stycznej (model po lewej), potem dosunięcie na odległość R + 0,01 od najbliższego punktu. Koniec po powrocie do startu.
+4. **Wjazd i wyjazd:** (p0.x, −82, 70), zjazd na 15 poza klockiem, do p0; po obiegu powrót tą samą drogą i uniesienie na 70.
+
+Wcześniej (do 2026-12-03) obwiednia była konturem Moore'a po kratkach mapy, w których `nearModel` mówił „frez wchodzi w model”. Była schodkowa i zostawiała przy modelu pasek materiału.
 

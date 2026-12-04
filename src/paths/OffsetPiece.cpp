@@ -8,7 +8,7 @@ pmath::Vec3 OffsetPiece::eval(double a, double b) const {
         double u = u0 + (u1 - u0) * a, v = v0 + (v1 - v0) * b;
         return s.eval(u, v) + normal(u, v) * (float)r;
     }
-    // krawedz: a wzdluz krawedzi, b przechodzi od normalnej jednej scianki do drugiej
+    // a wzdluz krawedzi, b przechodzi od normalnej jednej scianki do drugiej
     double u = kind == EdgeU ? u0 + (u1 - u0) * a : u0;
     double v = kind == EdgeV ? v0 + (v1 - v0) * a : v0;
     double eu = kind == EdgeV ? side : 0.0, ev = kind == EdgeU ? side : 0.0;
