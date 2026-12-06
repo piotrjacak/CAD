@@ -4,16 +4,18 @@
 namespace paths {
 
 void centerModel(const std::vector<const ParametricSurface*>& surfaces, Machine& m) {
-    double minX = 1e30, maxX = -1e30, minZ = 1e30, maxZ = -1e30;
+    double minX = 1e30, maxX = -1e30, minY = 1e30, minZ = 1e30, maxZ = -1e30;
     for (const ParametricSurface* s : surfaces)
         for (int a = 0; a <= 200; ++a)
             for (int b = 0; b <= 200; ++b) {
                 pmath::Vec3 p = s->eval(a / 200.0, b / 200.0);
                 minX = std::min(minX, (double)p.x); maxX = std::max(maxX, (double)p.x);
+                minY = std::min(minY, (double)p.y);
                 minZ = std::min(minZ, (double)p.z); maxZ = std::max(maxZ, (double)p.z);
             }
     m.offX = -m.scale * 0.5 * (minX + maxX);
     m.offY = m.scale * 0.5 * (minZ + maxZ);
+    m.offZ = -m.scale * minY;
 }
 
 void maxDerivatives(const ParametricSurface* s, double& maxDu, double& maxDv) {
