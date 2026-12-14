@@ -8,7 +8,7 @@ namespace paths {
 struct BallPath {
     const HeightMap& all;
     const Machine& m;
-	double big;           // r + 0.5
+    double r;             // promien kulki
     double edge;
     PathWriter w;
     P3 last;

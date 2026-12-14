@@ -1,6 +1,12 @@
 # Generator ścieżek frezowania (PUSN, zadanie 2): wyjaśnienie kodu i stan prac
 
-Stan na 2026-12-04, po wygenerowaniu plików o 9:17. Dokładna obwiednia F10 jest zrobiona i przetestowana w lab1.
+Stan na 2026-12-14. Poprawki według 6 uwag prowadzącego z 2026-12-06 są zrobione i przetestowane w lab1 ([część 8](#część-8-poprawki-po-uwagach-prowadzącego-2026-12-06)). Na nie nałożyły się poprawki po uwagach z 2026-12-10 ([część 9](#część-9-poprawki-po-uwagach-prowadzącego-2026-12-10)).
+- Pierwszą wersję tych poprawek (pliki z 2026-12-10, 18:59) użytkownik obejrzał: „wygląda już git”, z jedną poprawką. F10 nie ma podnosić się na 70 po każdym etapie.
+- Po tej poprawce użytkownik wygenerował pliki 2026-12-14 o 8:28 i spakował je do `CAD/paths/jacakp3.zip`. Liczby w tym pliku pochodzą z tych plików.
+- Wynik testu tej ostatniej wersji w lab1 nie jest tu zapisany.
+- Od 2026-12-14 `PathGenerator.cpp` ma krótki komentarz przy prawie każdej linii. Kod się przy tym nie zmienił.
+
+Ścieżki generujemy z kopii modelu `CAD/models/ship-model-paths.json`.
 
 Plik jest po to, żeby na innym komputerze, w nowej sesji, odtworzyć kontekst:
 - co robimy,
@@ -22,11 +28,13 @@ Plik jest po to, żeby na innym komputerze, w nowej sesji, odtworzyć kontekst:
 9. [Część 4: idea krzywych przecięć i OffsetPiece](#część-4-idea-krzywych-przecięć-i-offsetpiece)
 10. [Część 5: budowa kawałków odsuniętych płatów](#część-5-budowa-kawałków-odsuniętych-płatów)
 11. [Część 6: szukanie krzywych i filtrowanie punktów](#część-6-szukanie-krzywych-i-filtrowanie-punktów)
-12. [Część 7: kolejność odcinków i generatePaths](#część-7-kolejność-odcinków-i-generatepaths)
-13. [Wyniki sprawdzeń](#13-wyniki-sprawdzeń)
-14. [Decyzje do obrony przed prowadzącym](#14-decyzje-do-obrony-przed-prowadzącym)
-15. [Otwarte sprawy](#15-otwarte-sprawy)
-16. [Dodatek: przypomnienie etapów 3–5](#16-dodatek-przypomnienie-etapów-35)
+12. [Część 7: kolejność kawałków i generatePaths](#część-7-kolejność-kawałków-i-generatepaths)
+13. [Część 8: poprawki po uwagach prowadzącego (2026-12-06)](#część-8-poprawki-po-uwagach-prowadzącego-2026-12-06)
+14. [Część 9: poprawki po uwagach prowadzącego (2026-12-10)](#część-9-poprawki-po-uwagach-prowadzącego-2026-12-10)
+15. [Wyniki sprawdzeń](#13-wyniki-sprawdzeń)
+16. [Decyzje do obrony przed prowadzącym](#14-decyzje-do-obrony-przed-prowadzącym)
+17. [Otwarte sprawy](#15-otwarte-sprawy)
+18. [Dodatek: przypomnienie etapów 3–5](#16-dodatek-przypomnienie-etapów-35)
 
 ---
 
@@ -69,9 +77,28 @@ Plik jest po to, żeby na innym komputerze, w nowej sesji, odtworzyć kontekst:
 - **O modelu:** model z MG1 spełnia wymagania („zaliczam”), ale jest kanciasty. Prowadzący sugerował przerobić kadłub, maszt i żagiel na C2 i zostawić jedno ostrze C0. Zostaliśmy przy oryginale C0 (patrz [decyzje](#14-decyzje-do-obrony-przed-prowadzącym)).
 - **O frezie płaskim:** „sam z siebie produkuje ostrą krawędź” przy podstawie modelu.
 - **O ostrych krawędziach:** trzeba jechać wzdłuż nich. „Jeżeli będziemy ruszać nim w poprzek takiej krawędzi, to ją zaoblimy albo co gorsza ukruszymy”.
+- **Po oddaniu ścieżek (2026-12-06), wszystko o skróceniu ścieżek:**
+  1. przy obróbce masztu K08 wielokrotnie przechodzi przez obrobiony już kadłub; prowadzący zasugerował podział na dwie części;
+  2. „górę i dół” kadłuba (w widoku z góry: dwie pochyłe burty) zrobić pionowe i obrobić frezem płaskim;
+  3. sprawdzić, dlaczego linie K08 mocno zagęszczają się przy podstawce;
+  4. wsunąć dziób w kadłub, żeby zniknęła szczelina, w którą nie mieści się frez obwiedni;
+  5. podstawkę frezować zygzakiem zamiast wjazdu i wyjazdu tą samą drogą;
+  6. ten sam frez w jednym pliku (np. jeden `2.f10` zamiast `2.f10` i `3.f10`).
 
-### Model: `cad/ship_scene (3).json`
-Model ma 4 płaty Béziera C0, a w `CAD/models/` leży identyczna kopia pliku. Każdy płat:
+  Co z nimi zrobiliśmy, opisuje [część 8](#część-8-poprawki-po-uwagach-prowadzącego-2026-12-06).
+- **Po teście poprawek (2026-12-10):** „jest lepiej, ale wciąż są te fragmenty z frezowaniem w dół i w poprzek kadłuba”.
+  - Prowadzący przypuszczał, że te fragmenty są tam, gdzie nie wchodzi frez płaski.
+  - Burtę kadłuba (ok. 2,5 cm) trzeba robić raczej na raty, a nie za jednym razem. Przejście 2–3 razy rozwiąże oba problemy, a pozostałości po płaskim usunie obróbka wykańczająca.
+  - O pionowych przejazdach K08: „nie bardzo wiadomo, po co one tam są i skąd się biorą”.
+
+  Co z tym zrobiliśmy, opisuje [część 9](#część-9-poprawki-po-uwagach-prowadzącego-2026-12-10).
+
+### Model: `CAD/models/ship-model.json` i kopia `ship-model-paths.json`
+- **Oryginał z MG1** to `cad/ship_scene (3).json`.
+- **`CAD/models/ship-model.json`** (od użytkownika, 2026-12-06) to ten sam model przesunięty o stały wektor. Program liczy `offZ` (patrz niżej), więc na frezarce model stoi dokładnie tak samo.
+- **`CAD/models/ship-model-paths.json`** to kopia `ship-model.json` z dwiema zmianami pod ścieżki: pionowe burty kadłuba i dziób przesunięty o 4 mm ([część 8.3](#83-kopia-modelu-ship-model-pathsjson-uwagi-2-i-4)). **Z tej kopii generujemy ścieżki**, więc przed kliknięciem przycisku trzeba ją wczytać w CAD. Zmiany modelu robimy tylko na kopii.
+
+Model ma 4 płaty Béziera C0. Każdy płat:
 - jest zawinięty w kierunku v, więc tworzy rurę;
 - jest wypukłą bryłą o płaskich ściankach;
 - ma płaski spód leżący na podstawce, bo cały model to płaskorzeźba.
@@ -88,13 +115,15 @@ Model ma 4 płaty Béziera C0, a w `CAD/models/` leży identyczna kopia pliku. K
   - W poprzek biegnie tylko załamanie kadłuba w połowie długości (u = 0,5), łagodne, ok. 12°.
 - **Końce rur** są otwarte, ucięte pionowo.
 - **Normalne:** u kadłuba wektor du × dv jest skierowany do środka bryły, u pozostałych płatów na zewnątrz. Dlatego potrzebna jest funkcja `outwardSign` (część 2).
-- **Wymiary na klocku:** ok. 123 × 126 mm, wysokość 20,9 mm nad podstawką, czyli najwyższy punkt ma Z ≈ 35,9.
+- **Wymiary na klocku:** ok. 123 × 126 mm, wysokość 20,9 mm nad podstawką, czyli najwyższy punkt ma Z ≈ 35,9. Kopia `ship-model-paths.json` ma ten sam obrys przy podstawce i tę samą wysokość.
 
 ### Układ frezarki (`Machine.h`)
 - **Model:** oś Y w górę, podstawka to płaszczyzna XZ, 1 jednostka = 1 cm.
 - **Frezarka:** oś Z w górę, jednostki w mm.
-- **Przeliczenie punktu:** (x, y, z) → (10x + offX, −10z + offY, 15 + 10y). To obrót osi, a nie odbicie lustrzane.
-- **Wyśrodkowanie:** `offX` i `offY` liczy `centerModel`, tak żeby środek obrysu modelu wypadł na środku klocka.
+- **Przeliczenie punktu:** (x, y, z) → (10x + offX, −10z + offY, 15 + 10y + offZ). To obrót osi, a nie odbicie lustrzane.
+- **Wyśrodkowanie:** `offX`, `offY` i `offZ` liczy `centerModel`.
+  - `offX` i `offY`: środek obrysu modelu wypada na środku klocka.
+  - `offZ = −10 · (najmniejsze y modelu)`: najniższy punkt modelu leży na podstawce. Dla starego modelu było to 0; dodał to użytkownik razem z `ship-model.json`.
 - **Stałe:** klocek 150 × 150 × 50, `baseZ` = 15 (wierzch podstawki), `safeZ` = 70 (bezpieczna wysokość).
 
 ### Pliki wyjściowe
@@ -102,12 +131,11 @@ Pliki trafiają do `CAD/paths/` po kliknięciu przycisku w CAD.
 
 | Plik | Frez | Co robi | Linii | Z | Długość |
 |---|---|---|---|---|---|
-| `1.k16` | K16 | zgrubna: 2 warstwy (Z 33 i 16), linie wzdłuż X | 6843 | 16–70 | 7,4 m |
-| `2.f10` | F10 | podstawka: grzebień z obu stron aż do modelu | 101 | 15–70 | 4,8 m |
-| `3.f10` | F10 | obwiednia na Z 15: oś freza w odległości R od krzywej przecięcia modelu z podstawką | 921 | 15–70 | 0,7 m |
-| `4.k08` | K08 | dokładna: linie po płatach (3a) i krzywe przecięć (3b) | 36803 | 15–70 | 18,6 m |
+| `1.k16` | K16 | zgrubna: 2 warstwy (Z 33 i 16), linie wzdłuż X | 6843 | 16–70 | 7,46 m |
+| `2.f10` | F10 | obwiednia na trzech poziomach od góry (Z 27; 19,5; 15), oś freza w odległości R od modelu; potem podstawka zygzakiem aż do modelu | 2075 | 15–70 | 4,23 m |
+| `3.k08` | K08 | dokładna: linie po płatach (3a) bez pionowych burt i krzywe przecięć (3b) | 17384 | 15–70 | 9,09 m |
 
-Każdy plik zaczyna się w punkcie (0, 0, 70) i kończy na Z 70. Do zipa idą tylko te 4 pliki, a nazwa zipa to login.
+Liczby są z plików wygenerowanych w CAD 2026-12-14 o 8:28, które są też w `CAD/paths/jacakp3.zip`. `1.k16` jest taki sam jak 2026-12-06. Razem ścieżki mają 20,77 m. Każdy plik zaczyna się w punkcie (0, 0, 70) i kończy na Z 70. Do zipa idą tylko te 3 pliki, a nazwa zipa to login.
 
 ---
 
@@ -115,7 +143,9 @@ Każdy plik zaczyna się w punkcie (0, 0, 70) i kończy na Z 70. Do zipa idą ty
 - **Git:** żadnych akcji, wolno tylko podglądać. Gałąź to `feature/path-generator`.
 - **Budowanie i testy:** Claude nie buduje i nie uruchamia programu. Kompiluje i testuje użytkownik: VS2026, a potem symulator lab1. Python do analiz jest dozwolony.
 - **lab1:** zostaje bez zmian.
-- **Komentarze w kodzie:** tylko potrzebne, krótkie, po polsku, bez polskich znaków.
+- **Komentarze w kodzie:** krótkie, po polsku, bez polskich znaków.
+  - W `PathGenerator.cpp` (od 2026-12-14, na prośbę użytkownika) komentarz ma prawie każda linia i mówi najprościej, co ta linia robi.
+  - W pozostałych plikach są tylko potrzebne komentarze.
 - **Metody:** najprostsze, które działają i dają się łatwo wytłumaczyć. Żadnych dodatków „na zapas” (podglądy, raporty, nieużywane funkcje).
 - **Tempo:** małe kroki.
   1. Powiedzieć, od czego zaczynam.
@@ -130,6 +160,7 @@ Każdy plik zaczyna się w punkcie (0, 0, 70) i kończy na Z 70. Do zipa idą ty
   - które pliki zmienione, dodane albo usunięte.
 - **Najważniejsze przy ścieżkach:** nigdy nie jechać pionowo w dół w materiał (90°), ani frezem płaskim, ani kulistym. Prawie pionowo jest dozwolone. Do tego nie frezować częścią nieskrawającą i nie wchodzić za głęboko w podstawkę.
 - **Aktualność plików:** użytkownik sam edytuje pliki między turami, więc przed każdą zmianą trzeba przeczytać aktualną wersję.
+- **Model:** zmiany tylko na kopii `CAD/models/ship-model-paths.json`, nigdy w `ship-model.json`.
 
 ---
 
@@ -141,11 +172,11 @@ Folder: `CAD/src/paths/`
 |---|---|
 | `Machine.h` | `P3` oraz `Machine` (wymiary, `toMachine`, `dirToMachine`) |
 | `HeightMap.h/.cpp` | mapa wysokości, `ballTipZ`, `flatTipZ`, `centerModel`, `maxDerivatives`, `mergeMaps` |
-| `PathWriter.h/.cpp` | lista punktów i zapis w formacie z 1.pdf |
+| `PathWriter.h/.cpp` | lista punktów (ten sam punkt dwa razy pod rząd nie trafia na listę), ostatni punkt `last()`, zapis w formacie z 1.pdf |
 | `BallPath.h/.cpp` | „kierowca” kulki: wjazd z boku, przejazdy nad modelem, uniesienie na końcu |
 | `OffsetPiece.h/.cpp` | kawałek powierzchni odsuniętej: ścianka albo rurka wokół krawędzi |
 | `PathGenerator.h` | `flatR`, `nearModel` (w całości) i deklaracje funkcji ścieżek z opisami |
-| `PathGenerator.cpp` | `roughingK16`, `baseF10`, `contourF10`, `outwardSign`, `cornersK08`, `finishK08`, `generatePaths` |
+| `PathGenerator.cpp` | `roughingK16`, `baseF10`, `contourF10`, `outwardSign`, `nearestOrder`, `cornersK08`, `finishK08`, `generatePaths`; komentarz przy prawie każdej linii |
 
 Poza folderem `paths` generator korzysta z kodu z MG1:
 - `Intersection.h/.cpp`: funkcja `findIntersectionNear`;
@@ -154,9 +185,12 @@ Poza folderem `paths` generator korzysta z kodu z MG1:
 
 Projekt Visual Studio to `CAD/CAD.vcxproj` razem z plikiem `.filters`.
 
-Pliki z `src/paths` dzielą się na dwa okresy:
+Pliki z `src/paths` dzielą się na cztery okresy:
 - **Commit „stage 1,2,3,4,5”:** `Machine.h`, `HeightMap`, `PathWriter` oraz K16 i F10 w `PathGenerator`.
-- **Później, jeszcze bez commita:** wszystko, co opisują części 0–7.
+- **Commity „final stages”, „f10, comments” i „old model”:** wszystko, co opisują części 0–7, razem z `offZ` i `ship-model.json`.
+- **Poprawki z części 8 (2026-12-06):** w chwili pisania dodane do indeksu gita, ale bez commita (`PathGenerator.h/.cpp`, `BallPath.cpp`, `models/ship-model-paths.json`, pliki w `paths/`).
+- **Poprawki z części 9 (2026-12-10):** niedodane do indeksu (`PathGenerator.h/.cpp`, `BallPath.h/.cpp`, `PathWriter.h`).
+- **Komentarze 2026-12-14:** w `PathGenerator.cpp` dopisany komentarz do prawie każdej linii. Kod jest ten sam, co sprawdziłem porównaniem plików bez komentarzy. Numery linii w tym pliku są już po tej zmianie.
 
 ---
 
@@ -167,18 +201,20 @@ Etapy ze starego planu:
 - **Etap 4:** K16.
 - **Etap 5:** podstawka i obwiednia F10.
 
-Te trzy etapy były już wyjaśnione wcześniej; krótkie przypomnienie jest w [dodatku](#16-dodatek-przypomnienie-etapów-35). Etap 6 (K08) i etap 7 (dawniej K01, teraz krzywe przecięć kulką K08) to części 1–7.
+Te trzy etapy były już wyjaśnione wcześniej; krótkie przypomnienie jest w [dodatku](#16-dodatek-przypomnienie-etapów-35). Etap 6 (K08) i etap 7 (dawniej K01, teraz krzywe przecięć kulką K08) to części 1–7. Część 8 to poprawki po uwagach prowadzącego z 2026-12-06, a część 9 po uwagach z 2026-12-10. Części 0–7 opisują kod w obecnej wersji, czyli już z poprawkami z części 8 i 9.
 
 | # | Część | Gdzie | Długość | Trudność |
 |---|---|---|---|---|
-| 0 | Zmiany w etapach 3–5 + dokładna obwiednia F10 | `Machine.h`, `HeightMap.cpp`, `PathGenerator.h`, `PathGenerator.cpp:72` | krótka (~30 linii) + obwiednia (~75 linii) | łatwa, obwiednia średnia |
+| 0 | Zmiany w etapach 3–5 + dokładna obwiednia F10 | `Machine.h`, `HeightMap.cpp`, `PathGenerator.h`, `PathGenerator.cpp:127` | krótka (~30 linii) + obwiednia (~75 linii) | łatwa, obwiednia średnia |
 | 1 | Przejazdy kulki: `BallPath` | `BallPath.h/.cpp` | krótka (~40 linii) | łatwa |
-| 2 | K08 po parametryzacji: `outwardSign` + `finishK08` | `PathGenerator.cpp:149`, `:256` | średnia (~65 linii) | średnia+ |
-| 3 | Obrót kulki wokół ostrej krawędzi | `PathGenerator.cpp:311` | krótka (~15 linii) | średnia |
+| 2 | K08 po parametryzacji: `outwardSign` + `finishK08` | `PathGenerator.cpp:206`, `:320` | średnia (~90 linii) | średnia+ |
+| 3 | Obrót kulki wokół ostrej krawędzi | `PathGenerator.cpp:390` | krótka (~15 linii) | średnia |
 | 4 | Idea krzywych przecięć + `OffsetPiece` | `OffsetPiece.h/.cpp` | średnia (~40 linii) | **trudna** |
-| 5 | Budowa kawałków odsuniętych płatów | `PathGenerator.cpp:170` | średnia (~30 linii) | średnia+ |
-| 6 | Szukanie krzywych i filtrowanie punktów | `PathGenerator.cpp:205` | średnia (~30 linii) | **trudna** |
-| 7 | Kolejność odcinków + `generatePaths` | `PathGenerator.cpp:237`, `:338` | krótka (~35 linii) | łatwa |
+| 5 | Budowa kawałków odsuniętych płatów | `PathGenerator.cpp:249` | średnia (~30 linii) | średnia+ |
+| 6 | Szukanie krzywych i filtrowanie punktów | `PathGenerator.cpp:285` | średnia (~30 linii) | **trudna** |
+| 7 | Kolejność kawałków (`nearestOrder`) + `generatePaths` | `PathGenerator.cpp:221`, `:419` | krótka (~35 linii) | łatwa |
+| 8 | Poprawki po uwagach prowadzącego (2026-12-06) | `PathGenerator.cpp:48`, `:355`, `:387`, kopia modelu | średnia | średnia |
+| 9 | Poprawki po uwagach prowadzącego (2026-12-10) | `contourF10`, `finishK08`, `generatePaths`, `BallPath.cpp:21` | krótka | łatwa |
 
 Najtrudniejsze są części 4 i 6. Część 4 to głównie geometria: dlaczego przy płatach C0 potrzebne są rurki wokół krawędzi. Część 6 opiera się na algorytmie przecięć z MG1.
 
@@ -192,7 +228,7 @@ Najtrudniejsze są części 4 i 6. Część 4 to głównie geometria: dlaczego p
 | 2 | `maxDerivatives` jako osobna funkcja | `HeightMap.cpp` | potrzebuje jej też K08 |
 | 3 | osobne mapy płatów i `mergeMaps` | `HeightMap.cpp`, `generatePaths` | K08 potrzebuje mapy „modelu bez danego płatu” |
 | 4 | `ballTipZ` liczy do najbliższego punktu kratki | `HeightMap.cpp` | poprawka wcięcia K08 |
-| 5 | F10 w dwóch plikach | `PathGenerator.h/.cpp` | układ plików jak w przykładzie z samolotem |
+| 5 | F10 w dwóch plikach (od 2026-12-06 znowu jeden plik, część 8.1) | `PathGenerator.h/.cpp` | układ plików jak w przykładzie z samolotem |
 | 6 | dokładna obwiednia F10 (2026-12-04) | `PathGenerator.h/.cpp` | obwiednia według krzywej przecięcia z podstawką; znika uskok przy podstawie modelu |
 
 K16 się nie zmienił.
@@ -351,11 +387,13 @@ Kulka stoi o 0,18 mm wyżej.
 - **K08:** wcięć głębszych niż 0,01 mm już nie ma; wcześniej dochodziły do 0,05 mm.
 - **Koszt:** przy stromych ścianach innych płatów kulka jest podnoszona bardziej, bo na stromej ścianie 0,25 mm w bok to kilka milimetrów w pionie. Przy stykach płatów zostaje więc trochę więcej materiału: ponad 0,5 mm na 1,2 mm², najwyżej 0,84 mm.
 - **K16:** jedzie najwyżej kilka dziesiątych milimetra wyżej, co przy naddatku 1 mm nie ma znaczenia.
-- **`flatTipZ` (grzebień F10) bez zmian.** Grzebień sprawdza model z zapasem 0,75 mm (`flatR + 0.75`). Liczenie od środka kratki myli się najwyżej o pół jej przekątnej, czyli ok. 0,35 mm, więc ten zapas to pokrywa.
+- **`flatTipZ` (podstawka F10) bez zmian.** Podstawka (dawniej grzebień, od 2026-12-06 zygzak) sprawdza model z zapasem 0,75 mm (`flatR + 0.75`). Liczenie od środka kratki myli się najwyżej o pół jej przekątnej, czyli ok. 0,35 mm, więc ten zapas to pokrywa.
 
 ### 5. F10 w dwóch plikach
 
-**Wcześniej** jedna funkcja `flatF10` robiła po kolei start, grzebień i kontur, a wynik szedł do jednego pliku `2.f10`. **Teraz** kod wygląda tak:
+> **Od 2026-12-06 nieaktualne:** po uwadze 6 prowadzącego podstawka i obwiednia są znowu w jednym pliku `2.f10`, a podstawka jedzie zygzakiem (część 8.1 i 8.2). `flatR` i `nearModel` zostały bez zmian.
+
+**Wcześniej** jedna funkcja `flatF10` robiła po kolei start, grzebień i kontur, a wynik szedł do jednego pliku `2.f10`. **Potem (do 2026-12-06)** kod wyglądał tak:
 
 ```cpp
 // PathGenerator.h
@@ -370,9 +408,11 @@ inline bool nearModel(const HeightMap& hm, const Machine& m, double x, double y)
 - **`nearModel`** odpowiada na pytanie: czy frez F10 postawiony na podstawce w (x, y) wchodzi w model (z zapasem 0,75 mm)? Wcześniej była to lambda w `flatF10`. Przy rozdzieleniu plików potrzebowały jej dwie funkcje, więc stała się krótką funkcją w nagłówku. Od zmiany obwiedni (punkt 6) używa jej już tylko grzebień.
 - **`baseF10`:** start (0, 0, 70) i grzebień, zapis do `2.f10`.
 - **`contourF10`:** start (0, 0, 70) i obwiednia, zapis do `3.f10`. Przy rozdzieleniu plików był to jeszcze stary kontur po kratkach mapy. Obecną, dokładną wersję opisuje punkt 6.
-- **`generatePaths`** zapisuje teraz `1.k16`, `2.f10`, `3.f10` i `4.k08`.
+- **`generatePaths`** zapisywał wtedy `1.k16`, `2.f10`, `3.f10` i `4.k08`. Obecne pliki to `1.k16`, `2.f10` i `3.k08` (część 7).
 
-### 6. Dokładna obwiednia F10 (`contourF10`, `PathGenerator.cpp:72`)
+### 6. Dokładna obwiednia F10 (`contourF10`)
+
+Kod: `PathGenerator.cpp:127`. Funkcja nie tworzy własnego pliku, tylko dopisuje obwiednię do `2.f10` (część 8.1). Od 2026-12-10 ma parametr `z`, czyli wysokość dna freza. `generatePaths` woła ją trzy razy: na Z 27, 19,5 i 15 (część 9.1). Na każdym poziomie obchodzenie modelu jest takie samo. Różni się tylko tym, które punkty modelu są przeszkodą (krok 1).
 
 **Co było źle.** Stara obwiednia jechała po brzegu kratek mapy, w których `nearModel` mówił „frez wchodzi w model” (kontur Moore'a).
 - Przez kratki 0,5 mm i zapas 0,75 mm oś freza była 5,25–6,5 mm od modelu, a nie 5 mm.
@@ -398,9 +438,11 @@ inline bool nearModel(const HeightMap& hm, const Machine& m, double x, double y)
                    o  p0 (start, pod najniższym punktem)
 ```
 
-**Krok 1: punkty obrysu.** Najpierw zbieram punkty modelu, które leżą na podstawce.
+**Krok 1: punkty obrysu.** Najpierw zbieram punkty modelu, które są przeszkodą dla freza z dnem na wysokości `z`.
 
 ```cpp
+// punkty modelu nie nizej niz dno freza - nizsze frez mija gora
+// (0.25 mm zapasu w dol: punkty sa co 0.25 mm, wiec na pochylym pokladzie zaden nie wypada dokladnie na z)
 std::map<std::pair<int, int>, std::vector<P3>> grid;
 P3 low{ 0.0, 1e30, 0.0 };
 for (size_t s = 0; s < surfaces.size(); ++s) {
@@ -413,16 +455,21 @@ for (size_t s = 0; s < surfaces.size(); ++s) {
             for (int j = 0; j < pv; ++j)
                 for (int b = 0; b <= nv; ++b) {
                     P3 p = m.toMachine(surfaces[s]->eval((i + (double)a / nu) / pu, (j + (double)b / nv) / pv));
-                    if (p.z > z + 1e-3) continue;
+                    if (p.z < z - 0.25) continue;
                     grid[{ (int)std::floor(p.x), (int)std::floor(p.y) }].push_back(p);
                     if (p.y < low.y) low = p;
                 }
 }
+if (grid.empty()) return;
 ```
 
 - **Próbkowanie** jest takie jak w mapie wysokości (`maxDerivatives`): sąsiednie punkty leżą najwyżej 0,25 mm od siebie.
-- **Każdy płat Béziera osobno, razem z brzegami** (a = 0…nu, b = 0…nv). Brzegi płatów Béziera to właśnie krawędzie spodu (np. styk spód–burta przy v = 0,25), więc punkty wypadają dokładnie na krawędzi, a nie obok niej.
-- **Na podstawce** to Z ≤ 15,001. Biorę cały spód, a nie tylko jego brzeg. Nie trzeba go wydzielać, bo dla freza stojącego na zewnątrz najbliższy punkt spodu i tak leży na brzegu.
+- **Każdy płat Béziera osobno, razem z brzegami** (a = 0…nu, b = 0…nv). Brzegi płatów Béziera to właśnie krawędzie płatów (np. krawędź pokładu albo styk spód–burta przy v = 0,25), więc punkty wypadają dokładnie na krawędzi, a nie obok niej.
+- **Które punkty są przeszkodą.** Frez płaski ma dno na wysokości `z`. Punkty modelu niższe niż dno frez mija górą, więc ich nie biorę. Punkty nie niższe niż dno to przeszkoda, w którą frez nie może wejść bokiem.
+  - Na Z 15 to cały model, bo nic nie leży niżej niż podstawka. Model nigdzie nie wystaje poza obrys spodu, więc najbliższe punkty i tak leżą na obrysie spodu, czyli na krzywej przecięcia z podstawką. Wychodzi ta sama obwiednia co do 2026-12-10, kiedy brane były tylko punkty spodu (0,45 m).
+  - Na Z 27 to tylko kadłub powyżej 27 (maszt, żagiel i dziób są niżej), więc frez obchodzi górną część burty.
+- **Zapas 0,25 mm w dół** (`z − 0.25` zamiast `z`): punkty leżą co 0,25 mm. Na pochyłym pokładzie żaden punkt nie wypada dokładnie na wysokości `z`, więc bez zapasu skraj przeszkody byłby trochę za wąski. Emulacja w Pythonie bez zapasu dała oś freza 4,83 mm od modelu (frez ociera o model na 0,003 mm wysokości). Z zapasem, w prawdziwym pliku, oś jest 4,999 mm od modelu.
+- **`grid.empty()`:** jeśli nic nie sięga do wysokości `z`, obwiedni na tym poziomie nie ma.
 - **Kubełki 1 mm** (`grid`): klucz to (floor x, floor y). Szukając najbliższego punktu, przeglądam tylko kilka kubełków wokół freza, a nie wszystkie punkty.
 - **`low`:** punkt o najmniejszym Y, potrzebny do startu.
 
@@ -446,8 +493,9 @@ for (size_t s = 0; s < surfaces.size(); ++s) {
 **Krok 3: obchodzenie modelu.**
 
 ```cpp
+// wjazd z boku: poza klockiem na wysokosci poprzedniego etapu, zjazd na z i poziomo do najnizszego w Y punktu obwiedni
 const P3 p0{ low.x, low.y - R, z };
-w.add(p0.x, -edge, m.safeZ);
+w.add(p0.x, -edge, w.last().z);
 w.add(p0.x, -edge, z);
 w.add(p0.x, p0.y, z);
 P3 p = p0;
@@ -463,8 +511,7 @@ for (int it = 0; it < 20000; ++it) {
     if (len > 10.0 && std::hypot(p.x - p0.x, p.y - p0.y) < step) break; // obwiednia zamknieta
 }
 w.add(p0.x, p0.y, z);
-w.add(p0.x, -edge, z);
-w.add(p0.x, -edge, m.safeZ);
+w.add(p0.x, -edge, z); // wyjazd poza klocek - stad zaczyna nastepny etap
 ```
 
 1. **Start p0:** R pod najniższym punktem modelu. Tam frez na pewno stoi poza modelem i go dotyka.
@@ -477,15 +524,18 @@ w.add(p0.x, -edge, m.safeZ);
 - **Naroże wypukłe:** najbliższy punkt q stoi w miejscu, a kierunek n się obraca. Frez obtacza się po łuku o promieniu R wokół naroża.
 - **Kąt wklęsły:** frez R = 5 się w nim nie mieści. Dotyka obu ścian kąta i przechodzi dalej. Materiał w głębi kąta zostaje, ale żaden frez płaski R = 5 go nie zbierze.
 
-**Krok 4: wjazd i wyjazd** są takie jak w starej wersji:
-- (p0.x, −82, 70), zjazd na 15 poza klockiem, poziomo do p0;
-- po obiegu powrót do p0, tą samą drogą do (p0.x, −82, 15) i w górę na 70.
+**Krok 4: wjazd i wyjazd** (od 2026-12-10 tak samo na każdym poziomie):
+- frez stoi albo poza klockiem (koniec poprzedniego etapu), albo na 70 (początek pliku);
+- na tej samej wysokości (`w.last().z`) jedzie nad (p0.x, −82), czyli przed klockiem, zjeżdża pionowo na `z` **poza klockiem** i poziomo dojeżdża do p0;
+- po obiegu wraca do p0 i tą samą drogą do (p0.x, −82, `z`), czyli poza klocek. Na 70 już nie jedzie, bo następny etap zaczyna się stąd.
 
-Nad klockiem frez jedzie tylko poziomo na Z 15, więc nie ma ruchu w dół w materiał.
+`w.last()` to ostatni punkt dopisany do pliku (`PathWriter`). Przykład: po obwiedni na Z 27 frez stoi w (p0.x, −82, 27); obwiednia na Z 19,5 jedzie na Z 27 do swojego (p0.x, −82) i zjeżdża na 19,5, cały czas przed klockiem.
 
-**Co się nie zmieniło:** grzebień `2.f10` (dalej `nearModel` z zapasem 0,75), K16 i K08. Grzebień zatrzymuje się, zanim frez z zapasem 0,75 mm dotknąłby modelu, a obwiednia zbiera pas 0–10 mm od modelu (średnica freza). Pasy się więc nakładają. Symulacja w Pythonie potwierdza, że dalej niż 1,5 mm od modelu nic nie zostaje.
+Nad klockiem frez jedzie tylko poziomo na wysokości `z`, więc nie ma ruchu w dół w materiał. Historia: do 2026-12-06 obwiednia była osobnym plikiem `3.f10` ze zjazdem z 70 poza klockiem. Od 2026-12-06 do 2026-12-10 zaczynała się na Z 15 tam, gdzie kończyła się podstawka.
 
-**Wynik:** `3.f10` ma 921 linii, sama obwiednia ok. 455 mm. Sprawdzenia są w [sekcji 13](#13-wyniki-sprawdzeń).
+**Co się nie zmieniło:** `nearModel` z zapasem 0,75 dla podstawki, K16 i K08. Podstawka zatrzymuje się, zanim frez z zapasem 0,75 mm dotknąłby modelu, a obwiednia zbiera pas 0–10 mm od modelu (średnica freza). Pasy się więc nakładają. Symulacja w Pythonie potwierdza, że dalej niż 1,5 mm od modelu nic nie zostaje.
+
+**Wynik (pliki z 2026-12-14, kopia modelu):** obwiednia na Z 27 ma 0,24 m, na Z 19,5 0,30 m, a na Z 15 0,45 m (tyle co wcześniej). Sprawdzenia są w [sekcji 13](#13-wyniki-sprawdzeń).
 
 ---
 
@@ -503,11 +553,12 @@ Między kawałkami kulka musi przejechać z końca jednego na początek następn
 
 | Sposób | Problem |
 |---|---|
-| prosto z punktu A do B | po drodze może przeciąć model, np. maszt stojący między A i B |
-| w górę na `safeZ`, nad B, w dół | zjazd pionowo w dół (zakazany) i ogromna strata czasu przy setkach kawałków |
-| **po modelu, „przyklejony” do niego** | brak problemu, ten sposób wybrałem |
+| zawsze prosto z punktu A do B | po drodze może przeciąć model, np. maszt stojący między A i B |
+| zawsze w górę na `safeZ`, nad B, w dół | zjazd pionowo w dół (zakazany) i ogromna strata czasu przy setkach kawałków |
+| po modelu, „przyklejony” do niego (do 2026-12-10) | kulka jechała w górę po burcie, po pokładzie i w dół po drugiej burcie; prowadzący pytał, skąd te ruchy (część 9.3) |
+| **prosto, a jeśli prosta zahacza o model, to „mostem”: pionowo w górę, poziomo tuż nad modelem, w dół do B** | brak problemu, ten sposób wybrałem (od 2026-12-10) |
 
-`BallPath` to mały „kierowca” kulki. Pamięta, gdzie kulka jest, i umie dojechać do następnego punktu prosto albo przejazdem nad modelem. To struktura, a nie funkcja, bo musi pamiętać stan między wywołaniami: ostatni punkt i to, czy już wjechała na klocek.
+`BallPath` to mały „kierowca” kulki. Pamięta, gdzie kulka jest, i umie dojechać do następnego punktu prosto albo mostem nad modelem. To struktura, a nie funkcja, bo musi pamiętać stan między wywołaniami: ostatni punkt i to, czy już wjechała na klocek.
 
 ### Pola
 
@@ -515,7 +566,7 @@ Między kawałkami kulka musi przejechać z końca jednego na początek następn
 struct BallPath {
     const HeightMap& all; // mapa calego modelu
     const Machine& m;
-    double big;           // wieksza kulka, ten sam czubek - zapas na niedokladnosc mapy
+    double r;             // promien kulki
     double edge;          // kulka calkiem poza klockiem
     PathWriter w;         // zapisywane punkty
     P3 last;              // gdzie jest teraz czubek kulki
@@ -525,7 +576,7 @@ struct BallPath {
 ```
 
 - **`all`:** mapa całego modelu. Przy przejeździe kulka nie obrabia żadnego konkretnego płatu, więc omija wszystkie.
-- **`big = r + 0.5`**, czyli 4,5 mm dla K08. Kulkę opuszczam na mapę tak, jakby była o 0,5 mm większa, ale z tym samym czubkiem. Większa kulka zahacza o model wcześniej, więc staje trochę wyżej. To zapas na zgrubną mapę i przy przejazdach kulka nie rysuje modelu.
+- **`r`:** promień kulki, 4 mm dla K08. Do 2026-12-10 było tu `big = r + 0.5`, czyli kulka powiększona o 0,5 mm jako zapas na mapę. Teraz zapas jest prostszy: most idzie 0,5 mm nad kulką opuszczoną na mapę (krok 2).
 - **`edge = 75 + r + 2`**, czyli 81 mm. Przy |y| = 81 kulka o promieniu 4 jest całkiem poza klockiem, z 2 mm zapasu (75 + 4 = 79 < 81).
 - **`last`:** ostatni dodany punkt, czyli aktualne położenie czubka.
 
@@ -533,7 +584,7 @@ struct BallPath {
 
 ```cpp
 BallPath::BallPath(const HeightMap& all, const Machine& m, double r)
-    : all(all), m(m), big(r + 0.5), edge(0.5 * m.blockSize + r + 2.0) {
+    : all(all), m(m), r(r), edge(0.5 * m.blockSize + r + 2.0) {
     w.add(0.0, 0.0, m.safeZ);   // (0, 0, 70) - start nad srodkiem klocka
 }
 ```
@@ -541,7 +592,7 @@ BallPath::BallPath(const HeightMap& all, const Machine& m, double r)
 ### `moveTo(p, jump)`: dojazd do następnego punktu
 `p` to następne położenie czubka. `jump` mówi, jak tam dojechać:
 - **`jump = false`:** prosto. To kolejny punkt tej samej linii, 0,5 mm dalej, więc oba punkty są już poprawnymi położeniami kulki.
-- **`jump = true`:** przejazd nad modelem. To początek nowego kawałka.
+- **`jump = true`:** przejazd, czyli początek nowego kawałka. Prosto albo mostem, jeśli prosta zahacza o model.
 
 **Krok 1: pierwszy wjazd na klocek (tylko raz)**
 
@@ -557,7 +608,7 @@ if (!started) { // wjazd z boku: zjazd poza klockiem
 
 Przy pierwszym punkcie ścieżki kulka:
 1. jedzie na wysokości 70 nad miejsce (p.x, −81), czyli przed przednią krawędzią klocka;
-2. zjeżdża pionowo na 15, ale **poza klockiem**, 2 mm od niego, gdzie nie ma materiału. To jedyny ruch pionowo w dół w `4.k08` (linia 3);
+2. zjeżdża pionowo na 15, ale **poza klockiem**, 2 mm od niego, gdzie nie ma materiału. To jedyny ruch pionowo w dół w `3.k08` (linia 3);
 3. przejazdem (`jump = true`) wjeżdża w klocek z boku i dojeżdża do pierwszego punktu.
 
 ```
@@ -568,48 +619,66 @@ Przy pierwszym punkcie ścieżki kulka:
            y = −81           y = −75 (krawędź klocka)
 ```
 
-**Krok 2: przejazd nad modelem (gdy `jump`)**
+**Krok 2: przejazd prosto albo mostem (gdy `jump`)**
+
+Kod: `BallPath.cpp:20–38`.
 
 ```cpp
-if (jump) {
-    int k = (int)std::ceil(std::hypot(p.x - last.x, p.y - last.y) / 0.5);   // ile krokow co 0,5 mm
+double dx = p.x - last.x, dy = p.y - last.y, len = std::hypot(dx, dy);
+if (jump && len > 1.0) { // przejazd prosto do p (do 1 mm zawsze prosto)
+    // czy kulka na prostej zahaczy o model; h - 0.5 mm nad najwyzszym takim miejscem
+    int k = (int)std::ceil(len / 0.5);
+    double h = std::max(last.z, p.z);
+    bool hit = false;
     for (int i = 1; i < k; ++i) {
-        double t = (double)i / k;                                             // 0 < t < 1
-        double x = last.x + t * (p.x - last.x), y = last.y + t * (p.y - last.y);
-        w.add(x, y, std::max(last.z + t * (p.z - last.z), all.ballTipZ(x, y, big)));
+        double t = (double)i / k;
+        double z = all.ballTipZ(last.x + t * dx, last.y + t * dy, r);
+        if (z > last.z + t * (p.z - last.z)) { hit = true; h = std::max(h, z + 0.5); }
+    }
+    if (hit) { // gora: pionowo w gore, poziomo na wysokosci h, zjazd do p
+        if (h > last.z) w.add(last.x, last.y, h);
+        if (h > p.z) { // zjazd z punktu 0.5 mm za p, jesli tam luzniej (przeszkoda z tylu), inaczej sprzed p
+            double s = all.ballTipZ(p.x + 0.5 * dx / len, p.y + 0.5 * dy / len, r) < h ? 0.5 : -0.5;
+            w.add(p.x + s * dx / len, p.y + s * dy / len, h);
+        }
     }
 }
 ```
 
-1. **`k`:** odległość w poziomie od `last` do `p` dzielę na kroki nie dłuższe niż 0,5 mm (`hypot` to √(dx² + dy²)).
-2. **`x`, `y`:** punkty pośrednie leżą na prostej od `last` do `p`, patrząc z góry.
-3. **`z`:** wyższa z dwóch wartości:
-   - `last.z + t · (p.z − last.z)`, czyli wysokość na prostej od `last` do `p` (równe wznoszenie albo opadanie);
-   - `all.ballTipZ(x, y, big)`, czyli kulka opuszczona na mapę całego modelu, najniżej jak się da bez wchodzenia w model.
+1. **Do 1 mm zawsze prosto.** Tak jest między sąsiednimi liniami zygzaka (linie są co najwyżej 1 mm od siebie). Na tak krótkim odcinku kulka nie ma czego ominąć.
+2. **Sprawdzenie prostej.** Odcinek od `last` do `p` dzielę na kroki nie dłuższe niż 0,5 mm (`k`). W każdym punkcie pośrednim porównuję dwie wysokości:
+   - `last.z + t · (p.z − last.z)`, czyli gdzie byłby czubek kulki na prostej;
+   - `all.ballTipZ(x, y, r)`, czyli najniżej, gdzie może stać kulka, żeby nie wejść w model.
 
-   Razem znaczy to: „jedź prosto, chyba że po drodze jest model; wtedy przejedź tuż nad nim”.
+   Jeśli druga jest wyżej, prosta zahacza o model (`hit`).
+3. **Wysokość mostu `h`:** 0,5 mm nad najwyższym takim miejscem, ale nie niżej niż oba końce. Te 0,5 mm to zapas na niedokładność mapy (kratki 0,5 mm).
+4. **Prosto:** jeśli nic nie zahacza, nie dopisuję żadnego punktu pośredniego. Kulka jedzie od `last` do `p` jednym odcinkiem (krok 3).
+5. **Most:** jeśli zahacza, kulka robi trzy ruchy:
+   - pionowo w górę nad `last` na wysokość `h` (ruch w górę jest dozwolony);
+   - poziomo na wysokości `h` prawie do `p`;
+   - w dół do `p` z punktu odsuniętego o 0,5 mm w bok od `p`, więc zjazd nigdy nie jest pionowy.
+6. **Z której strony zjazd:** punkt zjazdu leży na prostej `last`–`p`, 0,5 mm **za** `p` albo 0,5 mm **przed** `p`.
+   - Najpierw sprawdzam punkt za `p`. Jeśli mapa jest tam niżej niż `h`, kulka może tam stanąć, czyli przeszkoda (np. burta, nad którą był most) jest z tyłu. Zjazd idzie wtedy od przeszkody.
+   - W przeciwnym razie przeszkoda jest z przodu i zjazd idzie z punktu przed `p`.
+   - Na zjeździe kulka przesuwa się tylko o 0,5 mm w bok, a mapa pilnuje kulki tylko w punktach. Dlatego zjazd jest po tej stronie, po której przeszkody nie ma, inaczej kulka ociera o krawędź pokładu (część 8.7).
 
-**Przykład:** kulka kończy linię na kadłubie w (0, 10, 30), a następny kawałek zaczyna się w (0, 20, 30). Pomiędzy, przy y ≈ 15, stoi maszt i kulka musi tam być na wysokości 34.
-- Odległość to 10 mm, więc k = 20, czyli 19 punktów pośrednich.
-- Prosta daje wszędzie z = 30, a mapa przy maszcie ok. 34.
-- Kulka wjeżdża więc na maszt, przejeżdża nad nim i zjeżdża po drugiej stronie.
+**Przykład:** kulka kończy linię masztu po jednej stronie kadłuba w (−18,5; 47,5; 15), a następny kawałek zaczyna się po drugiej stronie w (−17,6; −3,3; 15). Prosta przecina kadłub, którego pokład jest na wysokości ok. 34.
+- Kulka jedzie pionowo w górę do h = 34,5 (0,5 mm nad kulką opuszczoną na pokład).
+- Przejeżdża poziomo nad kadłubem, 51 mm.
+- Zjeżdża do (−17,6; −3,3; 15) z punktu 0,5 mm za nim, czyli dalej od burty.
 
 ```
-           ╭──╮   ← kulka nad masztem (z mapy)
-  ────────╯ ▓▓ ╰────────
-  A (z=30)  ▓▓     B (z=30)
+       h ┌───────────────────────┐
+         │      ▓▓▓▓▓▓▓▓▓▓▓      │   kadłub
+         │      ▓▓▓▓▓▓▓▓▓▓▓      ╲  zjazd 0,5 mm w bok
+   last  ●      ▓▓▓▓▓▓▓▓▓▓▓       ● p
 ```
 
-**Dlaczego co 0,5 mm:**
-- W każdym kroku kulka przesuwa się w bok, więc ruch w dół nigdy nie jest pionowy.
-- 0,5 mm to rozmiar kratki mapy, więc żadna kratka nie zostaje przeskoczona.
+**Stromość.** Zjazd mostu to np. 19 mm w dół na 0,5 mm w bok, czyli ok. 88,5°. To prawie pionowo, ale nigdy pionowo (90°), a takie zjazdy są dozwolone. Ruch pionowo w dół w materiał byłby tylko wtedy, gdyby `p` leżał dokładnie pod `last`. Sprawdziliśmy, że takiego ruchu nad klockiem nie ma.
 
-**Stromość.** Ostatni krok przed `p` może być stromy.
-- Mapa trzyma kulkę wysoko do ostatniego punktu pośredniego, więc na zejście zostaje jej najwyżej 0,5 mm w bok.
-- Stąd zjazdy do 86° na początkach krzywych przecięć.
-- Ruch pionowy (90°) wymagałby, żeby `p` leżał dokładnie pod `last`. Sprawdziliśmy, że takiego ruchu nad klockiem nie ma.
+**Dlaczego tak, a nie „po modelu”:** do 2026-12-10 przejazd szedł punkt po punkcie po mapie, tuż nad modelem. Długi przejazd wyglądał wtedy tak, jakby kulka frezowała: w górę po burcie, w poprzek pokładu, w dół po drugiej burcie. Prowadzący nie wiedział, skąd te ruchy (część 9.3). Most jest prostszy w kodzie i w lab1 od razu widać, że to przejazd: pionowo w górę, poziomo, w dół. Do tego w poprzek kadłuba nie frezuje, bo jedzie 0,5 mm nad nim.
 
-**Naddatek po K16.** Przejazd jedzie po modelu, a nie po pozostałym materiale. Jeśli na modelu jest jeszcze naddatek po K16, kulka go zbiera. To zwykłe frezowanie kulką, nigdy niżej niż model.
+**Naddatek po K16.** Prosty przejazd i most mogą przejść przez resztę naddatku po K16 (do 1 mm nad modelem), jeśli dany płat nie jest jeszcze obrobiony. To zwykłe frezowanie kulką, nigdy niżej niż model. Nad kadłubem tego nie ma, bo kadłub jest obrabiany pierwszy.
 
 **Krok 3: sam punkt**
 
@@ -630,17 +699,16 @@ PathWriter BallPath::finish() {
 Na końcu kulka jedzie pionowo w górę na 70. Ruch w górę jest dozwolony, zakaz dotyczy tylko ruchu w dół.
 
 ### Jak się tego używa
-- **Linie po płatach:** na początku linii i po przerwie `moveTo(punkt, true)`, dla kolejnych punktów `moveTo(punkt, false)`.
-- **Krzywe przecięć:** pierwszy punkt odcinka z `true`, reszta z `false`.
-- **Na końcu:** `path.finish()` zwraca ścieżkę do zapisu w `4.k08`.
+- **Linie po płatach i krzywe przecięć:** `nearestOrder` (część 7) woła `moveTo(punkt, true)` dla pierwszego punktu każdego kawałka, a `moveTo(punkt, false)` dla reszty.
+- **Na końcu:** `path.finish()` zwraca ścieżkę do zapisu w `3.k08`.
 
-W zygzaku następna linia zaczyna się tuż obok końca poprzedniej (linie są co najwyżej 1 mm od siebie), więc większość przejazdów to 1–2 punkty pośrednie. Długie przejazdy nad modelem zdarzają się tylko między płatami i między odcinkami krzywych przecięć.
+Następny kawałek zaczyna się zwykle tuż obok końca poprzedniego (linie są co najwyżej 1 mm od siebie), więc większość przejazdów idzie prosto i ma do 1 mm. W `3.k08` z 2026-12-14 jest ok. 124 przejazdów: 96 do 1 mm, 7 dłuższych prosto i 21 mostów. Wysokich mostów (ponad 3 mm nad końcami) jest 8. Są między płatami, raz na maszcie (przejście nad kadłubem na drugą stronę), raz nad grzbietem dziobu i między odcinkami krzywych przecięć po różnych stronach kadłuba (część 9.3).
 
 ---
 
 ## Część 2: K08 po parametryzacji
 
-Kod: `outwardSign` w `PathGenerator.cpp:149` oraz `finishK08` w `PathGenerator.cpp:256`, z wyjątkiem fragmentu z łukiem, który opisuje część 3.
+Kod: `outwardSign` w `PathGenerator.cpp:206` oraz `finishK08` w `PathGenerator.cpp:320`, z wyjątkiem fragmentu z łukiem, który opisuje część 3. Zmiany z 2026-12-06 i 2026-12-10 (pionowe ścianki, przerwy w liniach, kolejność kawałków) są tu tylko zaznaczone; szczegóły w częściach 8 i 9.
 
 ### Idea z 2.pdf
 Kulka o promieniu r dotyka powierzchni w punkcie P, w którym normalna zewnętrzna (długości 1) to n.
@@ -707,7 +775,9 @@ int lines = std::max(1, (int)std::ceil(w * m.scale / pv / stepV));
 3. **`lines = ceil(szerokość / stepV)`** przy `stepV = 1 mm`. Sąsiednie linie są więc najwyżej 1 mm od siebie w najszerszym miejscu, a gdzie indziej bliżej.
 4. **Linii jest `lines + 1`**, bo k idzie od 0 do `lines` i obie krawędzie są wliczone.
 
-**Dlaczego 1 mm:** kulka r = 4 przy odstępie linii 1 mm zostawia grzbieciki wysokości 4 − √(4² − 0,5²) ≈ **0,031 mm**. To niewidoczne, a ścieżka nie jest „zbyt gęsta bez uzasadnienia”. Wychodzi 18,6 m, a przykład prowadzącego (samolot) ma 20,1 m.
+**Dlaczego 1 mm:** kulka r = 4 przy odstępie linii 1 mm zostawia grzbieciki wysokości 4 − √(4² − 0,5²) ≈ **0,031 mm**. To niewidoczne, a ścieżka nie jest „zbyt gęsta bez uzasadnienia”. Cały `3.k08` ma teraz 9,09 m (pliki z 2026-12-14; przed poprawkami z części 8: 18,6 m), a przykład prowadzącego (samolot) ma 20,1 m.
+
+**Skutek uboczny:** liczba linii wynika z najszerszego miejsca ścianki, więc tam, gdzie ścianka się zwęża, linie zbiegają się bliżej niż 1 mm (końce pokładu, czubek żagla). Zmierzone w części 8.6.
 
 ### Punkty na linii
 
@@ -728,28 +798,32 @@ BallPath path(all, m, r);
 for (size_t s = 0; s < surfaces.size(); ++s) {
     HeightMap others = mergeMaps(maps, (int)s);   // model bez obrabianego platu
     ... maxDerivatives, outwardSign, tipAt, us ...
-    bool fwd = true;                               // zygzak
+    std::vector<std::vector<P3>> segs;             // kawalki linii calego platu
     for (int j = 0; j < pv; ++j) {                 // scianki
+        ... vertical, low: pionowa scianka na podstawce - pomijana (czesc 9.2) ...
         ... lines ...
         for (int k = 0; k <= lines; ++k) {         // linie scianki
             double v = (j + eps + (1.0 - 2.0 * eps) * k / lines) / pv;
-            bool jump = true;                      // poczatek linii -> przejazd
-            bool any = false;
-            for (size_t a = 0; a < us.size(); ++a) {
-                double u = us[fwd ? a : us.size() - 1 - a];
+            bool jump = true;                      // poczatek linii albo przerwa
+            P3 prevP, prevN;                       // poprzedni punkt linii
+            for (double u : us) {
                 pmath::Vec3 du = S->du(u, v), dv = S->dv(u, v);
                 if (du.length() < 1e-3 * maxDu || dv.length() < 1e-3 * maxDv) { jump = true; continue; }
                 P3 n = m.dirToMachine(du.cross(dv).normalize() * (float)sgn);
                 if (n.z < -0.1) { jump = true; continue; } // spod - normalna w dol
                 P3 p = m.toMachine(S->eval(u, v));
-                ... (czesc 3: luk na ostrej krawedzi) ...
-                path.moveTo(tipAt(p, n), jump);
+                P3 c = tipAt(p, n);
+                if (c.z > p.z + r * n.z - r + lift) { jump = true; continue; } // inny plat podnosi kulke (czesc 8.5)
+                if (jump) segs.emplace_back();     // nowy kawalek
+                else { ... (czesc 3: luk na ostrej krawedzi) ... }
+                segs.back().push_back(c);
+                prevP = p;
+                prevN = n;
                 jump = false;
-                any = true;
             }
-            if (any) fwd = !fwd;
         }
     }
+    nearestOrder(path, segs);                      // kolejnosc kawalkow calego platu (czesc 7)
 }
 cornersK08(path, ...);    // czesci 4-7
 return path.finish();
@@ -757,11 +831,13 @@ return path.finish();
 
 Po kolei:
 1. **`others`:** mapa „modelu bez tego płatu” (część 0, punkt 3).
-2. **Punkt zdegenerowany:** jeśli `du` albo `dv` jest prawie zerowe (poniżej 1/1000 maksimum), iloczyn wektorowy nie wyznacza normalnej. Punkt pomijam i ustawiam `jump = true`, więc następny dobry punkt dostanie przejazd.
-3. **Normalna:** `du × dv`, znormalizowana, pomnożona przez `sgn` z `outwardSign` i przeliczona na frezarkę przez `dirToMachine`.
-4. **Spód:** jeśli `n.z < -0.1`, normalna patrzy w dół, czyli to spód leżący na podstawce. Kulka musiałaby być pod podstawką, więc punkt pomijam z `jump = true`.
-5. **`moveTo(tipAt(p, n), jump)`:** pierwszy punkt linii (i pierwszy po przerwie) idzie przejazdem nad modelem, a kolejne prosto (część 1).
-6. **Zygzak:** po każdej linii, która miała choć jeden punkt (`any`), odwracam kierunek `fwd`. Następna linia zaczyna się więc tam, gdzie skończyła się poprzednia, a przejazd jest krótki.
+2. **Pionowa ścianka na podstawce:** K08 ją pomija w całości (`continue` przed liniami ścianki), bo robi ją obwiednia F10 na trzech poziomach (część 9.2). Warunek „pionowa i stoi na podstawce” opisuje część 8.4.
+3. **Punkt zdegenerowany:** jeśli `du` albo `dv` jest prawie zerowe (poniżej 1/1000 maksimum), iloczyn wektorowy nie wyznacza normalnej. Punkt pomijam i ustawiam `jump = true`, czyli w linii jest przerwa.
+4. **Normalna:** `du × dv`, znormalizowana, pomnożona przez `sgn` z `outwardSign` i przeliczona na frezarkę przez `dirToMachine`.
+5. **Spód:** jeśli `n.z < -0.1`, normalna patrzy w dół, czyli to spód leżący na podstawce. Kulka musiałaby być pod podstawką, więc punkt pomijam z `jump = true`.
+6. **Inny płat podnosi kulkę o więcej niż `lift` = 0,5 mm:** kulka nie dotyka tu swojego płatu, tylko jechałaby po innym. Punkt pomijam z `jump = true` (część 8.5).
+7. **Kawałki:** linia rozpada się na kawałki w miejscach przerw. Każdy kawałek to lista czubków kulki (`segs`), a pierwszy punkt kawałka zaczyna się przy `jump = true`.
+8. **`nearestOrder(path, segs)`:** po zebraniu kawałków **całego płatu** (wszystkich ścianek) układam je w kolejności „najbliższy koniec” i dopisuję do ścieżki (część 7). Na ściance bez przerw daje to zwykły zygzak: koniec następnej linii leży tuż obok końca poprzedniej. Historia: do 2026-12-06 był stały zygzak (`fwd`), a linie szły w całości; od 2026-12-06 do 2026-12-10 `nearestOrder` działał osobno dla każdej ścianki (część 9.3).
 
 ### `tipAt`: czubek kulki i podniesienie
 
@@ -781,22 +857,22 @@ auto tipAt = [&](const P3& p, const P3& n) {
   - **Przy innym płacie.** Np. przy linii kadłuba obok masztu kulka zahaczyłaby o maszt, więc idzie w górę, tuż nad niego.
     - Wtedy jednak nie dotyka już kadłuba i w kącie kadłub–maszt zostaje materiał.
     - Ten kąt wybierają krzywe przecięć (części 4–7).
-- **`big = r + 0.5`:** ten sam zapas co w `BallPath`.
+- **`big = r + 0.5`:** kulkę opuszczam na mapę tak, jakby była o 0,5 mm większa, ale z tym samym czubkiem. To zapas na zgrubną mapę: przy innym płacie kulka staje trochę wyżej i go nie rysuje. (W `BallPath` od 2026-12-10 zapas jest inny: most 0,5 mm wyżej, część 1.)
 
 ### Kolejność w pliku
-Płaty są obrabiane w kolejności ze sceny:
-1. kadłub (ok. linie 0–23000 pliku `4.k08`),
-2. maszt (do ~28000),
-3. dziób (do ~29600),
-4. żagiel (do ~35900).
+Płaty są obrabiane w kolejności ze sceny. W `3.k08` z 2026-12-14:
+1. kadłub (linie 2–12471),
+2. maszt (do 14063),
+3. dziób (do 14333),
+4. żagiel (do 16724).
 
-Potem w tym samym pliku idą krzywe przecięć (część 7), a na końcu `finish()`.
+Potem w tym samym pliku idą krzywe przecięć (do linii 17383, część 7), a na końcu `finish()` (linia 17384).
 
 ---
 
 ## Część 3: obrót kulki wokół ostrej krawędzi
 
-Kod: `PathGenerator.cpp:311`, wewnątrz pętli z części 2.
+Kod: `PathGenerator.cpp:390`, wewnątrz pętli z części 2.
 
 ### Problem
 Na załamaniu kadłuba (u = 0,5, ok. 12°) dwa kolejne punkty linii leżą tuż obok siebie, ale mają różne normalne n₁ i n₂. Środki kulki to C₁ = P + r · n₁ i C₂ = P + r · n₂. Kulka jedzie między nimi **prosto**, a prosta (cięciwa) przechodzi bliżej krawędzi niż r, więc kulka ścina krawędź:
@@ -810,7 +886,8 @@ Linie muszą przecinać to załamanie: model ma ostre krawędzie w obu kierunkac
 ### Rozwiązanie: kulka obraca się wokół krawędzi
 
 ```cpp
-if (!jump) {
+if (jump) segs.emplace_back();
+else { // ostra krawedz, kulka obraca sie wokol krawedzi
     double cosA = prevN.x * n.x + prevN.y * n.y + prevN.z * n.z;           // cos kata miedzy normalnymi
     int steps = (int)std::ceil(std::acos(std::min(1.0, cosA)) / 0.05);    // co 0.05 rad (~3 st)
     for (int i = 1; i < steps; ++i) {
@@ -818,13 +895,15 @@ if (!jump) {
         P3 d{ prevN.x + t * (n.x - prevN.x), ... };                       // normalna posrednia
         double len = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         P3 q{ prevP.x + t * (p.x - prevP.x), ... };                       // punkt posredni
-        path.moveTo(tipAt(q, { d.x / len, d.y / len, d.z / len }), false);
+        segs.back().push_back(tipAt(q, { d.x / len, d.y / len, d.z / len }));
     }
 }
-path.moveTo(tipAt(p, n), jump);
+segs.back().push_back(c);
 prevP = p;
 prevN = n;
 ```
+
+Od 2026-12-06 punkty łuku nie idą od razu do `path.moveTo`, tylko do bieżącego kawałka linii (`segs.back()`), tak jak zwykłe punkty. Kolejność kawałków wybiera potem `nearestOrder`.
 
 1. **Kąt** między poprzednią a obecną normalną to `acos(prevN · n)`. Funkcja `std::min(1.0, ...)` chroni przed wartością minimalnie większą od 1, która wynika z zaokrągleń.
 2. **Liczba kroków:** `steps = ceil(kąt / 0.05 rad)`. Przy 12° = 0,209 rad wychodzi 5 kroków, czyli 4 punkty pośrednie.
@@ -951,7 +1030,7 @@ pmath::Vec3 OffsetPiece::du(double a, double b) const {
 
 ## Część 5: budowa kawałków odsuniętych płatów
 
-Kod: `PathGenerator.cpp:170–203`, początek `cornersK08`.
+Kod: `PathGenerator.cpp:249–282`, początek `cornersK08`.
 
 ```cpp
 const double step = 0.02; // krok po krzywej [cm] (0.2 mm)
@@ -1048,7 +1127,7 @@ Dodatkowo przy i = 1 rurki `EdgeV` na załamaniu dla j = 0, 2, 3, jeśli test wy
 
 ## Część 6: szukanie krzywych i filtrowanie punktów
 
-Kod: `PathGenerator.cpp:205–235`, a algorytm przecięć w `Intersection.cpp` (z MG1).
+Kod: `PathGenerator.cpp:285–316`, a algorytm przecięć w `Intersection.cpp` (z MG1).
 
 ```cpp
 std::vector<std::vector<P3>> segs; // odcinki krzywych (czubek kulki)
@@ -1134,39 +1213,48 @@ Każdy punkt krzywej to środek kulki w cm, w układzie modelu.
 
 ---
 
-## Część 7: kolejność odcinków i `generatePaths`
+## Część 7: kolejność kawałków i `generatePaths`
 
-### Kolejność odcinków (`PathGenerator.cpp:237–253`)
+### Kolejność kawałków: `nearestOrder` (`PathGenerator.cpp:221–238`)
+
+Do 2026-12-06 ten kod był na końcu `cornersK08` i układał tylko odcinki krzywych przecięć. Teraz jest osobną funkcją, bo tak samo układa kawałki linii w 3a: od 2026-12-10 wszystkie kawałki całego płatu naraz (części 8.5 i 9.3). `cornersK08` kończy się wywołaniem `nearestOrder(path, segs);`.
 
 ```cpp
-std::vector<bool> used(segs.size(), false);
-for (size_t t = 0; t < segs.size(); ++t) {
-    size_t bi = 0;
-    bool rev = false;
-    double bd = 1e30;
-    for (size_t i = 0; i < segs.size(); ++i) {
-        if (used[i]) continue;
-        double d0 = std::hypot(segs[i].front().x - path.last.x, segs[i].front().y - path.last.y);
-        double d1 = std::hypot(segs[i].back().x - path.last.x, segs[i].back().y - path.last.y);
-        if (d0 < bd) { bd = d0; bi = i; rev = false; }
-        if (d1 < bd) { bd = d1; bi = i; rev = true; }
+// kawalki po kolei: nastepny ma koniec najblizej kulki (patrzac z gory)
+static void nearestOrder(BallPath& path, std::vector<std::vector<P3>>& segs) {
+    std::vector<bool> used(segs.size(), false);
+    for (size_t t = 0; t < segs.size(); ++t) {
+        size_t bi = 0;
+        bool rev = false;
+        double bd = 1e30;
+        for (size_t i = 0; i < segs.size(); ++i) {
+            if (used[i]) continue;
+            double d0 = std::hypot(segs[i].front().x - path.last.x, segs[i].front().y - path.last.y);
+            double d1 = std::hypot(segs[i].back().x - path.last.x, segs[i].back().y - path.last.y);
+            if (d0 < bd) { bd = d0; bi = i; rev = false; }
+            if (d1 < bd) { bd = d1; bi = i; rev = true; }
+        }
+        used[bi] = true;
+        if (rev) std::reverse(segs[bi].begin(), segs[bi].end());
+        for (size_t k = 0; k < segs[bi].size(); ++k) path.moveTo(segs[bi][k], k == 0);
     }
-    used[bi] = true;
-    if (rev) std::reverse(segs[bi].begin(), segs[bi].end());
-    for (size_t k = 0; k < segs[bi].size(); ++k) path.moveTo(segs[bi][k], k == 0);
 }
 ```
 
 To metoda **zachłanna („najbliższy sąsiad”)**:
-1. Kulka stoi tam, gdzie skończyła 3a (`path.last`).
-2. Spośród nieużytych odcinków szukam tego, którego **początek albo koniec** jest najbliżej, patrząc z góry (XY).
-3. Jeśli bliżej jest koniec, odwracam odcinek.
-4. Pierwszy punkt odcinka idzie przejazdem (`moveTo(..., true)`), a reszta prosto.
-5. Powtarzam, aż wszystkie odcinki zostaną użyte.
+1. Kulka stoi tam, gdzie właśnie skończyła (`path.last`): po poprzednim płacie albo, dla krzywych przecięć, po całej 3a.
+2. Spośród nieużytych kawałków szukam tego, którego **początek albo koniec** jest najbliżej, patrząc z góry (XY).
+3. Jeśli bliżej jest koniec, odwracam kawałek.
+4. Pierwszy punkt kawałka idzie przejazdem (`moveTo(..., true)`), a reszta prosto.
+5. Powtarzam, aż wszystkie kawałki zostaną użyte.
 
-Odcinki jednej linii styku stykają się końcami (część 6), więc metoda łączy je po kolei, a przejazd między nimi jest bardzo krótki. To nie jest najkrótsza możliwa trasa, ale jest prosta i wystarcza.
+- **Krzywe przecięć:** odcinki jednej linii styku stykają się końcami (część 6), więc metoda łączy je po kolei, a przejazd między nimi jest bardzo krótki.
+- **Linie płatu:** na ściance bez przerw wychodzi zwykły zygzak, a z końca ścianki kulka przechodzi na najbliższą ściankę. Na maszcie, którego linie przerywa kadłub, kulka robi najpierw wszystkie kawałki po jednej stronie kadłuba (ze wszystkich ścianek), przejeżdża nad nim raz i robi kawałki po drugiej stronie (część 9.3).
+- **Remisy:** gdy dwa końce są dokładnie tak samo daleko (np. sąsiednie linie po obu stronach, po 0,45 mm), wygrywa pierwszy na liście. Obliczenia w `float` mogą wtedy dać inny wybór niż kopia w Pythonie; długość ścieżki prawie się nie zmienia.
 
-### `generatePaths` (`PathGenerator.cpp:338`)
+To nie jest najkrótsza możliwa trasa, ale jest prosta i wystarcza.
+
+### `generatePaths` (`PathGenerator.cpp:419`)
 Tę funkcję woła przycisk w `UI.cpp`. Zwraca tekst (log) do wyświetlenia.
 
 ```cpp
@@ -1193,7 +1281,7 @@ std::string generatePaths(Scene& scene) {
     std::vector<HeightMap> maps(surfaces.size());
     for (size_t k = 0; k < surfaces.size(); ++k) maps[k].build({ surfaces[k] }, m);
     HeightMap hm = mergeMaps(maps, -1);
-    ... create_directories, save x 4 ...
+    ... create_directories, save x 3 ...
 }
 ```
 
@@ -1207,16 +1295,397 @@ std::string generatePaths(Scene& scene) {
    - osobna mapa każdego płatu (`maps[k]`, część 0);
    - `hm`, czyli wspólna mapa całego modelu (`mergeMaps` z −1 nic nie pomija).
 4. **Folder `../paths`:** ścieżka względem katalogu roboczego programu, u Ciebie wychodzi `CAD/paths/`. `create_directories` tworzy go, jeśli go nie ma.
-5. **Zapis:** cztery wywołania `save`, każde dopisuje do logu „Zapisano …” albo „Blad zapisu …”.
+5. **Zapis:** trzy pliki, każdy `save` dopisuje do logu „Zapisano …” albo „Blad zapisu …”.
 
 ```cpp
 save(roughingK16(hm, m), "1.k16");
-save(baseF10(hm, m), "2.f10");
-save(contourF10(surfaces, patchesU, patchesV, m), "3.f10");
-save(finishK08(surfaces, patchesU, patchesV, maps, hm, m), "4.k08");
+PathWriter f10; // jednym plikiem: obwiednia na 3 poziomach od gory, potem podstawka; miedzy etapami frez zostaje poza klockiem
+f10.add(0.0, 0.0, m.safeZ);
+for (double z : { 27.0, 19.5, m.baseZ }) // burta kadluba (do 35.9) po <= 9 mm; 19.5 tuz nad masztem
+    contourF10(surfaces, patchesU, patchesV, z, m, f10);
+baseF10(hm, m, f10);
+f10.add(f10.last().x, f10.last().y, m.safeZ); // uniesienie na koniec
+save(f10, "2.f10");
+save(finishK08(surfaces, patchesU, patchesV, maps, hm, m), "3.k08");
 ```
 
-**3a i 3b w jednym pliku `4.k08`:** to ten sam frez, a `cornersK08` dopisuje się do tej samej ścieżki (`BallPath`). Kulka po liniach po płatach jedzie od razu w kąty, bez wyjeżdżania i drugiego wjazdu.
+**Jeden plik na frez (uwaga 6, część 8.1):** obwiednie i podstawka F10 dopisują się do jednego `PathWriter` i idą do `2.f10`. Każdy etap (obwiednia na jednym poziomie, podstawka) zaczyna się i kończy poza klockiem, a między etapami frez jedzie poza klockiem bez podnoszenia. Na 70 jest tylko początek i koniec pliku (część 9.1). Tak samo 3a i 3b to ten sam frez, a `cornersK08` dopisuje się do tej samej ścieżki (`BallPath`) w `3.k08`. Kulka po liniach po płatach jedzie od razu w kąty, bez wyjeżdżania i drugiego wjazdu.
+
+---
+
+## Część 8: poprawki po uwagach prowadzącego (2026-12-06)
+
+Po oddaniu ścieżek prowadzący dał 6 uwag i wszystkie dotyczą skrócenia ścieżek. Robiliśmy je małymi krokami, a użytkownik testował każdy krok w lab1.
+
+> **Od 2026-12-10 część z tego jest zmieniona (część 9):** kolejność w `2.f10` (8.1, 8.2), pionowe ścianki (8.4), kolejność kawałków (8.5) i przejazdy `BallPath` (8.7). Opisy niżej zostają jako historia; co jest teraz, mówi część 9 i części 0–7. Kolumna „Gdzie” w tabeli podaje obecne miejsca w kodzie (2026-12-14).
+
+| Uwaga | Co zrobione | Gdzie | Opis |
+|---|---|---|---|
+| 6: ten sam frez w jednym pliku | `2.f10` = podstawka + obwiednia, dokładna to `3.k08` | `generatePaths`, `baseF10`, `contourF10` | 8.1 |
+| 5: podstawka zygzakiem | nowy `baseF10` | `PathGenerator.cpp:48` | 8.2 |
+| 2: pionowe burty kadłuba i frez płaski | burty pionowe w kopii modelu; robi je obwiednia F10, a K08 tylko najniższą linię tam, gdzie F10 nie dojdzie | `ship-model-paths.json`, `PathGenerator.cpp:355–366` (od 2026-12-10 K08 pomija całą ściankę, 9.2) | 8.3, 8.4 |
+| 4: dziób wsunięty w kadłub | dziób przesunięty o 4 mm w kopii modelu | `ship-model-paths.json` | 8.3 |
+| 1: maszt przechodzi przez kadłub | linia K08 przerwana tam, gdzie inny płat podnosi kulkę; kawałki układa `nearestOrder` | `PathGenerator.cpp:387`, `:221` | 8.5 |
+| 3: gęste linie K08 przy podstawce | przyczyna znaleziona i zmierzona; skracania linii nie robimy | — | 8.6 |
+| (kontrola końcowa) wcięcia na przejazdach obok pionowych burt | stromy start i koniec przejazdu poprawione | od 2026-12-10 most, `BallPath.cpp:31–37` (9.3) | 8.7 |
+
+Uwagę 1 („podzielić na dwie części”) zrobiliśmy w kodzie, a nie w modelu: model zostaje, a linie masztu dzielą się same tam, gdzie przechodzą pod kadłubem. To samo usuwa jazdę po kadłubie i maszcie z linii żagla i dziobu.
+
+### 8.1 Jeden plik na frez (uwaga 6)
+
+Kod jest w `generatePaths` (część 7):
+- `baseF10` i `contourF10` nie zwracają już własnego `PathWriter`, tylko dopisują punkty do wspólnego `f10`;
+- `f10` zaczyna się w (0, 0, 70), potem idzie podstawka, a zaraz po niej obwiednia;
+- podstawka kończy się w prawym dolnym rogu poza klockiem, (82, −82, 15), a obwiednia zaczyna dokładnie tam (część 0, punkt 6, krok 4). Między nimi frez nie podnosi się na 70 i nie zjeżdża drugi raz.
+- **Od 2026-12-10:** najpierw obwiednie na trzech poziomach, a na końcu podstawka. Między etapami frez przejeżdża poza klockiem, bez podnoszenia na 70 (część 9.1).
+
+Pliki to teraz `1.k16`, `2.f10` i `3.k08`.
+
+### 8.2 Podstawka zygzakiem (uwaga 5, `baseF10`)
+
+**Co było:** grzebień. Na każdej linii frez wjeżdżał od brzegu do modelu i wracał **tą samą drogą**, z lewej i z prawej strony. Każdy odcinek przy modelu był więc przejechany dwa razy (4,81 m).
+
+**Co jest:** każdy odcinek tylko raz. Linie są te same co wcześniej: 17 linii y = −75 + k · 9,375 (odstęp 150/16 < 2R − ε = 9,5).
+
+Pomocnicze lambdy:
+- **`go(x, y)`:** dopisuje punkt na Z 15 i pamięta położenie freza (`px`, `py`); ten sam punkt dwa razy nie trafia do pliku.
+- **`reach(y, s)`:** dokąd frez dojedzie po linii y od strony s (−1 lewa, +1 prawa). Startuje z x = s · 82 i idzie co 0,5 mm do środka, dopóki następny krok nie jest `nearModel`. Na linii bez modelu dojeżdża do drugiego brzegu, x = −s · 82.
+- **`freeY(x, y0, y1)`:** czy krok w Y z y0 do y1 przy stałym x nie wchodzi w model (`nearModel` co 0,5 mm wzdłuż kroku).
+- **`outside(x, y)`:** przejazd poza klockiem na bok x. Jeśli frez jest po drugiej stronie, objeżdża klocek przez y = ±82 (bliższa krawędź), a potem jedzie do (x, y).
+- **`zigzag(ks, s)`:** jedzie po liniach z listy `ks` od strony s, na zmianę do modelu i z powrotem.
+
+```cpp
+for (int k : ks) {
+    double y = ys[k], a = reach(y, s);
+    if (std::abs(px - s * edge) < 1e-9) { // poza klockiem: krok w Y i do modelu
+        go(s * edge, y);
+        go(a, y);
+        continue;
+    }
+    // przy modelu: krok w Y blizej brzegu z dwoch koncow, cofany az nie wchodzi w model
+    double x = s * px > s * a ? px : a;
+    while (s * x < edge && !freeY(x, py, y)) x += s * c;
+    go(x, py);
+    go(x, y);
+    go(a, y);
+    go(s * edge, y);
+}
+if (std::abs(px) < edge) go(s * edge, py); // wyjazd poza klocek
+```
+
+Na każdej linii są dwa przypadki:
+1. **Frez stoi poza klockiem** (po wyjeździe z poprzedniej linii): krok w Y poza klockiem i wjazd do modelu, do `a`.
+2. **Frez stoi przy modelu** (po wjeździe na poprzedniej linii): krok w Y przy modelu, wjazd na nowej linii do jej `a` i wyjazd poza klocek.
+   - Krok w Y robię przy tym z dwóch końców (`px` i `a`), który jest bliżej brzegu, bo tam jest wolne miejsce.
+   - Jeśli krok i tak zahacza o model (`freeY`), cofam go o 0,5 mm w stronę brzegu, aż przestanie.
+
+Linia bez modelu wychodzi przy tym w całości: frez przejeżdża ją z jednego brzegu na drugi, a następną z powrotem.
+
+```
+   widok z góry, przejście 1 (od lewej, s = −1)
+
+        x = −82                         model
+   y3   ←──────────────────────┐        ▓▓▓▓
+                               │ krok przy modelu (freeY)
+   y2   ┌─────────────────────→┘       ▓▓▓▓▓▓
+        │ krok poza klockiem
+   y1   └←─────────────────┐          ▓▓▓▓▓▓▓
+                           │ krok przy modelu (freeY)
+   y0   ──────────────────→┘         ▓▓▓▓▓▓▓▓
+```
+
+**Całość:**
+1. Start (0, 0, 70) → (−82, −75, 70) → zjazd na 15 poza klockiem.
+2. **Przejście 1 (z lewej):** wszystkie linie od dołu do góry (`left` = 0…16).
+3. **Przejście 2 (z prawej):** tylko linie, na których jest model, czyli te, na których przejście 1 nie dojechało do prawego brzegu (`reach(y, −1) < edge`), od góry do dołu (`right`). Do prawej strony frez dojeżdża poza klockiem (`outside`).
+4. Koniec w prawym dolnym rogu (82, −82, 15), poza klockiem. Stąd do 2026-12-10 startowała obwiednia (8.1). Teraz podstawka jest ostatnia w `2.f10`. Zaczyna w lewym dolnym rogu (−82, −82) poza klockiem, a po niej `generatePaths` podnosi frez na 70 (część 9.1).
+
+**Bezpieczeństwo:** frez jedzie tylko poziomo na Z 15. Jedyny ruch w dół to zjazd na początku, poza klockiem. Każdy ruch przy modelu (wjazd, krok w Y) jest sprawdzony przez `nearModel` z zapasem 0,75 mm, tak jak w starym grzebieniu.
+
+**Wynik (Python, sprawdzony na pliku):** podstawka 4,81 → 2,79 m, cały F10 5,60 → 3,42 m. Oś F10 jest co najmniej 5,000 mm od modelu, a cała podstawka jest pokryta.
+
+### 8.3 Kopia modelu `ship-model-paths.json` (uwagi 2 i 4)
+
+Zmiany modelu robimy tylko na kopii `CAD/models/ship-model-paths.json`. Kopię zrobił skrypt w Pythonie (`make_paths_model.py`, w folderze tymczasowym sesji, **nie ma go w projekcie**). Skrypt czyta `ship-model.json`, zmienia współrzędne x i z wybranych punktów kontrolnych (y, czyli wysokość, zostaje), zachowuje resztę pliku bez zmian (także końce linii CRLF) i zapisuje kopię. Zmienione są 92 punkty.
+
+**Kadłub (siatka punktów 7 × 13, zawinięta w v).** Rzędy v siatki:
+
+| Rzędy v | Ścianka | Uwagi |
+|---|---|---|
+| 0–3 | burta sc0 | rząd 0 to krawędź pokładu, rząd 3 to krawędź spodu (na podstawce) |
+| 3–6 | spód sc1 | leży na podstawce |
+| 6–9 | burta sc2 | rząd 6 na podstawce, rząd 9 to krawędź pokładu |
+| 9–12 | pokład sc3 | rząd 12 to ten sam punkt co rząd 0 |
+
+Zmiany (56 punktów, każdy z 7 punktów w kierunku u osobno):
+- rzędy 0, 1, 2 dostają x i z rzędu 3 → burta sc0 stoi pionowo nad krawędzią spodu;
+- rzędy 7, 8, 9 dostają x i z rzędu 6 → burta sc2 stoi pionowo;
+- rzędy 10 i 11 (środek pokładu) leżą w 1/3 i 2/3 drogi między nowymi krawędziami pokładu (rząd 9 i rząd 0).
+
+Skutki:
+- **obrys przy podstawce się nie zmienia** (decyzja użytkownika), więc obwiednia F10 i podstawka dalej pasują;
+- burty były pochylone o ok. 9° (3,3 mm na 20,9 mm wysokości), teraz są pionowe, a pokład jest do 3,3 mm szerszy z każdej strony;
+- pionowe burty robi obwiednia F10 bokiem freza (8.4).
+
+**Dziób (uwaga 4).** Wszystkie 36 punktów kontrolnych: z (model) − 0,4, czyli +4 mm w Y frezarki, w stronę kadłuba.
+- Wcześniej między dziobem a czołem kadłuba był wąski klin, do którego frez F10 (R = 5) nie wchodził, więc zostawał tam materiał na podstawce.
+- Po przesunięciu lewy dolny róg dziobu chowa się 0,36 mm w kadłubie, a górna krawędź dziobu wychodzi z czoła kadłuba (X 53,5). Klin znika.
+- Miejsce na podstawce poza zasięgiem F10 przy dziobie: 12,2 → 2,3 mm² (cały model: 21,4 → 11,5 mm²). Przesunięcie o 4,5 albo 5 mm nic więcej nie daje.
+- Zostają tylko kąty wklęsłe, w które frez R = 5 fizycznie nie wejdzie: kąt ok. 98° przy wyjściu dziobu z czoła kadłuba i kąty 90° maszt–kadłub.
+
+### 8.4 Pionowe ścianki: F10, a K08 tylko tam, gdzie F10 nie dojdzie (uwaga 2)
+
+> **Od 2026-12-10 zmienione (część 9.2):** K08 pomija pionowe ścianki w całości, a do burty nad innymi płatami dochodzi F10 na wyższych poziomach (9.1). Warunek „pionowa na podstawce” został; `flip`, `taken` i `nearModel` w `finishK08` są usunięte.
+
+Kod (stan z 2026-12-06): `PathGenerator.cpp:341–354` (czy ścianka jest pionowa) i `:379–382` (warunek w pętli, część 2).
+
+```cpp
+// pionowa scianka stojaca na podstawce - robi ja F10, K08 tylko tam, gdzie F10 nie dojdzie
+bool vertical = true;
+double low = 1e30;
+for (int a = 0; a <= 8; ++a)
+    for (int b = 0; b <= 8; ++b) {
+        double u = (a + 0.5) / 9.0, v = (j + b / 8.0) / pv;
+        low = std::min(low, m.toMachine(S->eval(u, v)).z);
+        if (b > 0 && b < 8 && !(std::abs(m.dirToMachine(S->du(u, v).cross(S->dv(u, v)).normalize()).z) < 0.01))
+            vertical = false;
+    }
+const bool f10 = vertical && low < m.baseZ + 0.01;
+// czy v rosnie w dol scianki - wtedy linie od k = lines, zeby isc od dolu
+const bool flip = f10 && m.toMachine(S->eval(0.5, (j + eps) / pv)).z > m.toMachine(S->eval(0.5, (j + 1 - eps) / pv)).z;
+std::vector<bool> taken(us.size(), false); // pionowa scianka: punkt u ma juz nizsza linie
+...
+// w petli po punktach linii, po sprawdzeniu lift:
+if (f10) { // tylko najnizszy punkt, do ktorego F10 nie dojdzie - wyzej burte zbiera bok freza
+    if (taken[iu] || !nearModel(others, m, p.x + flatR * n.x, p.y + flatR * n.y)) { jump = true; continue; }
+    taken[iu] = true;
+}
+```
+
+**Kiedy ścianka jest „pionowa na podstawce” (`f10`):**
+- **Próbki:** 9 × 9 punktów ścianki j. W u środki dziewięciu przedziałów, w v od krawędzi do krawędzi.
+- **Pionowa:** normalna ma |Z| < 0,01 we wszystkich punktach wewnątrz ścianki (b = 1…7). Na samych krawędziach (b = 0 i 8) normalnej nie sprawdzam, bo tam liczy się już sąsiednia ścianka.
+  - `!(... < 0.01)` zamiast `>= 0.01`: gdy normalnej nie da się policzyć (NaN), ścianka nie jest uznana za pionową.
+- **Stoi na podstawce:** najniższy punkt ma Z < 15,01.
+- Takie ścianki to obie burty kadłuba (sc0, sc2) i oba boki żagla (sc1, sc3), które były pionowe już w oryginale.
+
+**Dlaczego robi ją F10:** obwiednia jedzie na Z 15 dokładnie R od podstawy ścianki, a ścianka jest pionowa, więc bok freza dotyka jej na całej wysokości. Przy ścianie zostaje po K16 najwyżej ok. 21,9 mm materiału, mniej niż długość części skrawającej w lab1 (40 mm).
+
+**Gdzie F10 nie dojdzie:** tam, gdzie przed ścianką leży inny płat (dziób, żagiel, maszt). F10 stoi na Z 15 i trzyma się co najmniej R + 0,75 mm od modelu, więc do ścianki nie podjedzie.
+- `nearModel(others, m, p + flatR · n)` sprawdza dokładnie to: czy F10 postawiony R od ścianki (n jest poziome) wszedłby w **inny** płat (mapa `others`, bez obrabianego płatu).
+- Jeśli nie wszedłby, ten punkt zrobi F10 i K08 go pomija.
+
+**Co robi wtedy K08:** w każdej kolumnie u bierze tylko **najniższy** punkt, którego inny płat nie podnosi o więcej niż 0,5 mm (warunek `lift` z 8.5).
+- `flip`: linie ścianki idą od dołu. W kadłubie v na burcie sc0 rośnie w dół, a na sc2 w górę.
+- `taken[iu]`: w tej kolumnie jest już niższy punkt, więc wyższe pomijam.
+- Ścianki nad tą linią nie trzeba robić kulką: kulka jedzie R od niej, więc część walcowa freza nad kulką (skrawająca do 40 mm) zbiera ją bokiem, tak jak F10.
+
+**Historia:**
+- **Krok 2 (2026-12-06):** K08 pomijał takie ścianki w całości. Linie K08 (szacunek w Pythonie) 15,8 → 11,0 m.
+- **Uskok przy dziobie (zauważony w lab1 wieczorem 2026-12-06):** przy X ≈ 35–39, Y ≈ 9,6–11 zostawał przy burcie pasek materiału prawie do wysokości pokładu, do 11,4 mm nad modelem. W lab1 wyglądało to jak burta wypchnięta do krawędzi dziobu. Przyczyny:
+  - tuż przed burtą leży tam wąski, niski pas dziobu, więc F10 nie dojdzie;
+  - krzywej przecięcia kadłub–dziób tam nie ma, bo pas dziobu jest węższy niż kulka: kulka dotykająca burty stoi już za krawędzią dziobu;
+  - K08 burtę pomijał.
+
+  Przy żaglu i maszcie tego problemu nie było, bo tam burtę zbierają krzywe przecięć.
+- **Rozważone warianty** (Python, linie 3a): wszystkie linie ścianki tam, gdzie F10 nie dojdzie: +2,0 m; to samo, ale tylko gdy pod środkiem kulki nie ma innego płatu: +1,1 m; tylko najniższy punkt (wybrany): +0,47 m. Wszystkie trzy usuwają uskok tak samo, a przy maszcie i żaglu nic nie zmieniają.
+- **Wynik** (pliki z 21:44, sekcja 13): pasek przy dziobie 11,4 → 2,4 mm, czyli zwykłe zaokrąglenie kulki r = 4. Przy maszcie i żaglu bez zmian (przy samej burcie do 5,8 i 4,5 mm, kąty, do których nie wejdzie ani F10, ani kulka). `3.k08` 9,16 → 9,66 m. Wcięć ponad 0,01 mm nie ma, pionowo w dół nad klockiem nic. Użytkownik przetestował w lab1 (2026-12-06).
+
+### 8.5 Przerwy w liniach i kolejność kawałków (uwaga 1)
+
+**Problem.** Linia K08 idzie wzdłuż u przez cały płat. Maszt z płetwą leży częściowo pod kadłubem, więc każda linia masztu przechodzi pod kadłubem. Tam `tipAt` podnosi kulkę na kadłub (mapa `others`) i kulka jedzie po już obrobionym kadłubie, raz na każdą linię. Tak samo linie żagla i dziobu jeździły po kadłubie i maszcie.
+
+**Rozwiązanie w dwóch częściach.**
+
+1. **Przerwa w linii** (`finishK08`, część 2):
+
+   ```cpp
+   const double lift = 0.5; // o ile inny plat moze podniesc kulke
+   ...
+   P3 c = tipAt(p, n);
+   if (c.z > p.z + r * n.z - r + lift) { jump = true; continue; } // kulka wjezdza na inny plat - przerwa
+   ```
+
+   - `p.z + r · n.z − r` to czubek kulki dotykającej swojego płatu, czyli przed podniesieniem przez `others`.
+   - Jeśli inny płat podniósł kulkę o więcej niż 0,5 mm, kulka w tym miejscu **nie dotyka** swojego płatu, tylko jedzie po innym. Taki punkt niczego nie obrabia na swoim płacie, więc go pomijam i robię w linii przerwę.
+   - Do 0,5 mm punkt zostaje. `tipAt` opuszcza kulkę na mapę `others` z promieniem `big = r + 0.5`, więc przy kącie z innym płatem kulka bywa trochę podniesiona, choć nadal obrabia swój płat. Przy progu 0 linia kończyłaby się za wcześnie przed kątem. Sam kąt robią krzywe przecięć (części 4–7).
+2. **Kolejność kawałków** (`nearestOrder`, część 7): po zebraniu kawałków całej ścianki kulka zawsze jedzie do kawałka, którego koniec jest najbliżej. Na maszcie wychodzi z tego: najpierw zygzakiem wszystkie kawałki po jednej stronie kadłuba, jeden przejazd nad kadłubem, potem kawałki po drugiej stronie.
+
+**Ile przejazdów nad kadłubem zostało:** maszt ma 3 przejazdy, po jednym na ściankę (kolejność jest liczona osobno dla każdej ścianki). Kolejność liczona dla całego płatu dałaby 1 przejazd i 0,12 m krócej, ale użytkownik zdecydował zostawić wersję ze ściankami (2026-12-06). **Od 2026-12-10 kolejność jest liczona dla całego płatu** i maszt ma 1 przejazd nad kadłubem (część 9.3).
+
+**Wynik (Python, kopia `finishK08`, część 3a):**
+
+| Płat | Skrawanie przed | Skrawanie teraz |
+|---|---|---|
+| kadłub | 5,89 m | 5,89 m |
+| maszt + płetwa | 2,85 m | 0,77 m |
+| dziób | 0,74 m | 0,12 m |
+| żagiel | 3,20 m | 1,12 m |
+| **cała 3a z przejazdami** | **13,07 m** | **8,64 m** |
+
+W pliku z C++ 3a ma 8,61 m, a cały `3.k08` 9,14 m (po poprawce przejazdów z 8.7: 9,16 m, po najniższej linii przy burtach z 8.4: 9,66 m).
+
+### 8.6 Zagęszczenie linii K08 przy podstawce (uwaga 3)
+
+**Przyczyny:**
+1. **Pochyłe burty kadłuba.** Linie leżały na nich co ok. 1 mm w 3D, ale burta była stroma, więc z góry (tak jak widać w lab1) wyglądały na odległe o ok. 0,15 mm, w pasie ok. 3 mm przy podstawce. Ta przyczyna zniknęła razem z burtami (8.3, 8.4).
+2. **Liczba linii z najszerszego miejsca ścianki** (część 2, „Ile linii na ściankę”). Tam, gdzie ścianka się zwęża, linie zbiegają się bliżej niż 1 mm.
+
+**Pomiar po poprawkach 8.1–8.5** (Python, długość skrawania, przy której sąsiednia linia jest bliżej niż 0,5 mm w 3D):
+
+| Gdzie | Linii na ściance | Odstęp < 0,5 mm |
+|---|---|---|
+| pokład kadłuba, oba końce (nisko, przy podstawce) | 46 | 1,60 m |
+| żagiel, czubek | 37 | 0,55 m |
+| dziób | 11 | 0,07 m |
+
+Boki masztu wyglądają gęsto tylko z góry, bo są strome. W 3D linie są tam co 0,5–1 mm, czyli tak, jak trzeba.
+
+**Rozważone skracanie linii:** linia k byłaby pomijana tam, gdzie linie k ± 2^t (t to liczba dzielników 2 w k) są bliżej niż 1 mm. Odstęp zostałby najwyżej 1,000 mm, a 3a skróciłaby się z 8,54 do 7,49 m. **Decyzja użytkownika (2026-12-06): nie robimy.** Odstęp linii i tak nigdzie nie przekracza 1 mm, a cały `3.k08` (9,66 m) jest już ponad dwa razy krótszy od przykładu prowadzącego (20,1 m).
+
+### 8.7 Przejazdy obok pionowych burt (kontrola końcowa)
+
+> **Od 2026-12-10 zastąpione mostem (część 1, krok 2, i część 9.3).** Z tej poprawki została zasada zjazdu z punktu 0,5 mm za `p`, jeśli tam luźniej.
+
+Kontrola końcowa plików z 15:46 znalazła w `3.k08` 5 wcięć kulki w model. Wszystkie były na początku albo na końcu przejazdu (`BallPath`) do odcinka krzywej przecięcia. Najgłębsze miało 0,41 mm, w krawędź pokładu przy maszcie (linia 18684 → 18685), pozostałe najwyżej 0,02 mm.
+
+- **Przyczyna:** przejazd kończył się nad kadłubem, a kulka zjeżdżała do `p` ok. 17 mm w dół na 0,5 mm w bok. Od kiedy burty są pionowe (8.3), punkt krzywej przecięcia przy podstawie burty leży dokładnie r od burty, a ostatni punkt pośredni o 0,5 mm bliżej niej, nad pokładem. Ukośny zjazd między nimi przechodzi przez krawędź pokładu.
+- **Dlaczego tylko krzywe przecięć:** punkty linii po płatach mają zapas od innych płatów (`tipAt` z kulką `big`), a punkty krzywych przecięć dotykają obu płatów dokładnie.
+- **Poprawka** w `BallPath::moveTo` (w wersji z 2026-12-06 `BallPath.cpp:28` i `:31–34`):
+  - stromo w górę: najpierw pionowo w górę nad punktem startu, potem w bok;
+  - stromo w dół: zjazd do `p` z punktu 0,5 mm za `p`, ale tylko gdy tam jest luźniej, czyli przeszkoda jest z tyłu.
+- **Wynik** (pliki z 20:15): wcięć ponad 0,01 mm w `3.k08` już nie ma (najbliżej 0,002 mm), ścieżka 9,14 → 9,16 m, pionowo w dół nad klockiem nic, najbardziej stromy zjazd 88,5°. Użytkownik przetestował w lab1 (2026-12-06).
+
+### 8.8 Długości przed i po
+
+| Plik | Przed (pliki z commita „old model”) | Po (2026-12-06) |
+|---|---|---|
+| K16 | `1.k16`: 7,42 m | `1.k16`: 7,46 m |
+| F10 | `2.f10` + `3.f10`: 4,81 + 0,68 m | `2.f10`: 3,42 m |
+| K08 | `4.k08`: 18,62 m | `3.k08`: 9,66 m |
+| **razem** | **31,5 m** | **20,5 m** |
+
+K16 zmienił się tylko przez kopię modelu (szerszy pokład przy pionowych burtach).
+
+---
+
+## Część 9: poprawki po uwagach prowadzącego (2026-12-10)
+
+Uwagi są w [sekcji 1](#uwagi-prowadzącego). W skrócie: w lab1 wciąż widać fragmenty K08 jadące w dół i w poprzek kadłuba i nie wiadomo, skąd się biorą, a burtę kadłuba (ok. 2,5 cm) trzeba robić frezem płaskim na raty.
+
+**Skąd się brały te fragmenty (diagnoza na plikach z 2026-12-06, 21:44).** Były to przejazdy `BallPath`, które szły „po modelu”: w górę po burcie, po pokładzie, w dół po drugiej burcie. W `3.k08` było ich 15 (ok. 1 m drogi):
+
+| Skąd | Ile |
+|---|---|
+| najniższe linie K08 przy pionowych burtach (8.4), w tym 2 „szpilki”: ruch 1 mm wzdłuż burty, a nad nią 17 mm w górę i w dół | 5 |
+| maszt: przejścia nad kadłubem na drugą stronę, po jednym na ściankę (8.5) | 4 |
+| przejścia między płatami | 2 |
+| krzywe przecięć (3b), w tym 1 szpilka | 4 |
+
+Szpilki brały się z zapasu `big = r + 0.5` i ze zgrubnej mapy: punkty linii przy burcie leżą dokładnie r od burty, a mapa z większą kulką widziała burtę już w odległości 4,5 mm.
+
+Zrobione są trzy zmiany, opisane niżej.
+
+| # | Co | Gdzie | Po co |
+|---|---|---|---|
+| 9.1 | obwiednia F10 na trzech poziomach: Z 27, 19,5 i 15, potem podstawka | `contourF10` (parametr `z`), `generatePaths`, wjazd `baseF10`, `PathWriter` | burta na raty (≤ 9 mm na przejście) i F10 dochodzi do burty nad dziobem, masztem i żaglem |
+| 9.2 | K08 pomija pionowe burty w całości | `finishK08` | znikają najniższe linie przy burtach i ich szpilki |
+| 9.3 | przejazd prosto albo mostem; kolejność kawałków na cały płat | `BallPath::moveTo`, `finishK08` | nie ma jazdy po modelu; maszt przechodzi nad kadłubem raz |
+
+### 9.1 Obwiednia F10 na trzech poziomach
+
+**Problem.** Do 2026-12-10 obwiednia jechała tylko na Z 15. Bok freza zbierał burtę na całej wysokości naraz (do ok. 21 mm materiału po K16). Do tego tam, gdzie przed burtą leży niższy płat (dziób, maszt, żagiel), F10 na Z 15 nie podjeżdżał do burty, więc robiła ją kulka (8.4). Stąd linie K08 przy burtach i ich przejazdy.
+
+**Rozwiązanie.** Ta sama obwiednia (część 0, punkt 6) na kilku wysokościach, od góry. Na wysokości `z` przeszkodą są tylko punkty modelu nie niższe niż `z`. Niższe płaty frez mija dnem, więc może podjechać do burty nad nimi.
+
+```cpp
+for (double z : { 27.0, 19.5, m.baseZ }) // burta kadluba (do 35.9) po <= 9 mm; 19.5 tuz nad masztem
+    contourF10(surfaces, patchesU, patchesV, z, m, f10);
+baseF10(hm, m, f10);
+```
+
+**Dlaczego te poziomy:**
+- **27:** pokład ma najwyżej Z 35,9, więc pierwsze przejście bierze najwyżej ok. 9 mm burty.
+- **19,5:** tuż nad masztem (przy burcie do 18,5 i 19,2) i żaglem (do 16,2), więc na tym poziomie frez podjeżdża do burty nad nimi. To też ≤ 9 mm poniżej 27.
+- **15:** podstawka, jak wcześniej. Tu bierze ostatnie ≤ 4,5 mm burty i obchodzi cały model po krzywej przecięcia z podstawką.
+
+Rozważone (symulacja materiału przy burcie w Pythonie, 0,3 mm od burty):
+
+| Poziomy | Maszt i żagiel, burta sc0 | Dziób, X 35–39 | Burta sc2 przy maszcie |
+|---|---|---|---|
+| tylko 15 (bez linii K08 przy burcie) | 4,5 mm | 11,4 mm | 5,8 mm |
+| 29 i 22 | 4,5 mm | 6,9 mm | 5,8 mm |
+| 28 i 20 | 3,8 mm | 4,9 mm | 5,0 mm |
+| **27 i 19,5 (wybrane)** | **3,7 mm** | **4,4 mm** | **3,9–4,5 mm** |
+
+Dodatkowy poziom (np. 29, 22 i 19,5) nic więcej nie daje. Wybrane są więc 3 przejścia, tak jak sugerował prowadzący.
+
+**Co zostaje przy burcie** (symulacja materiału w Pythonie na ścieżkach z emulacji, 0,3 mm od burty; prawdziwy `3.k08` różni się od nich tylko kilkoma punktami dziobu i dwoma niskimi mostami na żaglu, więc pomiaru nie powtarzałem): przy maszcie i żaglu 3,7 mm, przy dziobie (X 35–39) 4,4 mm, przy maszcie po stronie sc2 3,9–4,5 mm, przy czubku dziobu (X 50–53) 2,1 mm. To kąty wklęsłe burta–inny płat, w które nie wejdzie ani F10 (R = 5), ani kulka r = 4 po krzywej przecięcia. Prowadzący sam zakłada, że takie pozostałości zbierze obróbka wykańczająca. Przy dziobie jest gorzej niż 2,4 mm z 8.4, ale bez linii K08 przy burcie, które były źródłem dziwnych przejazdów.
+
+**Wjazd i wyjazd.** Każdy etap `2.f10` zaczyna się i kończy poza klockiem, przed jego przednią krawędzią (y = −82, czyli 2 mm od klocka razem z promieniem freza).
+- Etap zaczyna się przejazdem na wysokości poprzedniego etapu (`w.last().z`) do swojego punktu przed klockiem, a potem zjeżdża pionowo na swoją wysokość, wciąż poza klockiem.
+- Podstawka zaczyna się tak samo, w lewym dolnym rogu (−82, −82).
+- Na 70 frez jest tylko na początku pliku (0, 0, 70) i na końcu, po podstawce (`f10.add(f10.last().x, f10.last().y, m.safeZ)` w `generatePaths`).
+- Nad klockiem F10 jedzie tylko poziomo.
+
+Pierwsza wersja (pliki z 18:59) podnosiła frez na 70 po każdym etapie i zjeżdżała w tym samym miejscu. Było to zbędne, bo frez i tak stał poza klockiem (uwaga użytkownika). Teraz przejścia między etapami to krótki ruch poziomy i zjazd poza klockiem.
+
+`PathWriter::add` nie dopisuje punktu identycznego z poprzednim. Dzięki temu np. wjazd podstawki zaraz po obwiedni na Z 15 nie daje ruchu o zerowej długości. W `1.k16` i `3.k08` takich punktów nie było, więc te pliki się nie zmieniają.
+
+**Wynik (plik z 2026-12-14):** obwiednie 0,24 + 0,30 + 0,45 m, cały `2.f10` 3,42 → 4,23 m, 2075 linii (pliki z 18:59, z podnoszeniem po każdym etapie: 4,52 m). Oś freza na każdym poziomie jest co najmniej 4,999 mm od punktów modelu nie niższych niż dno freza (zaokrąglenie do 3 miejsc), a nad klockiem nie ma żadnego ruchu w dół.
+
+### 9.2 K08 pomija pionowe burty w całości
+
+```cpp
+// pionowa scianka stojaca na podstawce - robi ja F10
+bool vertical = true;
+double low = 1e30;
+... (te same próbki co w 8.4) ...
+if (vertical && low < m.baseZ + 0.01) continue;
+```
+
+Warunek „pionowa i stoi na podstawce” jest taki sam jak w 8.4. Nie ma już `f10`, `flip`, `taken` ani `nearModel` w `finishK08`: ścianka jest albo cała obrabiana kulką, albo cała pominięta. Kod jest taki jak w kroku 2 z 2026-12-06 (8.4, „Historia”), zanim doszła najniższa linia.
+
+Pominięte są obie burty kadłuba i oba boki żagla. Robi je obwiednia F10 z 9.1. Kąty burta–maszt i burta–żagiel dalej robią krzywe przecięć (3b), bo `cornersK08` nic tu nie zmienia.
+
+### 9.3 Przejazdy prosto albo mostem, kolejność na cały płat
+
+**Przejazdy (`BallPath::moveTo`, część 1, krok 2).** Do 1 mm zawsze prosto. Dłuższy przejazd: jeśli kulka na prostej nie zahacza o model, to prosto; jeśli zahacza, to most: pionowo w górę na h (0,5 mm nad najwyższym miejscem, gdzie zahacza), poziomo i zjazd do `p` z punktu 0,5 mm obok `p`, po tej stronie, gdzie nie ma przeszkody. Kulka opuszczana na mapę ma teraz zwykły promień r, a nie `big = r + 0.5`. Zapas na mapę daje 0,5 mm nad mostem.
+
+Stara wersja liczyła wysokość w każdym punkcie pośrednim i miała dwie poprawki stromości (8.7). Nowa ma jedną pętlę sprawdzającą i najwyżej 2 dodatkowe punkty.
+
+**Kolejność (`finishK08`).** Lista kawałków `segs` jest teraz wspólna dla całego płatu, a `nearestOrder` jest wołany raz, po wszystkich ściankach. Na maszcie kulka robi najpierw wszystkie kawałki po jednej stronie kadłuba i przechodzi nad kadłubem raz, a nie 3 razy.
+
+**Przegląd przejazdów po zmianach.** Zrobiony na emulacji `3.k08`, która zna granice kawałków: 124 kawałki i tyle samo przejazdów. Prawdziwy plik z 2026-12-14 różni się w jednym miejscu: dwa dłuższe proste przejazdy na żaglu są w nim niskimi mostami. To linie 14558 i 14989, Z 16,2 → 16,7. Kulka na prostej ledwo dotyka tam mapy, a obliczenia w `float` dają inny wynik niż kopia w Pythonie (`double`). W prawdziwym pliku jest więc:
+- 96 przejazdów do 1 mm (sąsiednie linie zygzaka);
+- 7 dłuższych prosto (np. między kawałkami masztu i wzdłuż krzywej przecięcia przy żaglu);
+- 21 mostów, z czego 8 wyższych niż 3 mm nad końcami, tych samych co w emulacji:
+
+| Most | Długość w poziomie | Wysokość h | Dlaczego |
+|---|---|---|---|
+| kadłub → maszt | 63 mm | 34,9 | zmiana płatu, przejście nad kadłubem |
+| maszt: jedna strona kadłuba → druga | 51 mm | 34,5 | jedyne przejście masztu nad kadłubem (uwaga 1 z 2026-12-06) |
+| dziób: nad grzbietem dziobu | 15 mm | 21,0 | kawałki dziobu po obu stronach grzbietu |
+| dziób → żagiel | 48 mm | 29,4 | zmiana płatu |
+| 3b: wzdłuż burty sc0, obok masztu | 12 mm | 34,2 | prosta wzdłuż wypukłej burty zbliża się do niej na mniej niż r, a po drodze stoi maszt |
+| 3b: wzdłuż burty sc0, od żagla do dziobu | 21 mm | 29,8 | jw. |
+| 3b: przejście na drugą stronę kadłuba | 66 mm | 32,3 | krzywe przecięć po różnych stronach kadłuba |
+| 3b: przejście na drugą stronę kadłuba | 103 mm | 35,3 | jw. |
+
+Zjazdy mostów są prawie pionowe: 7 zjazdów powyżej 85°, najbardziej stromy 88,6°, pionowych 0. Wcześniej takich zjazdów było 16. Każdy most to w lab1 trzy proste odcinki: w górę, poziomo tuż nad modelem i w dół. Nie ma już jazdy po modelu w poprzek kadłuba.
+
+**Inne rzeczy z przeglądu (emulacja):** jest tylko 1 kawałek krótszy niż 3 mm (czubek dziobu przy podstawce, 1,9 mm). Wjazd K08 zjeżdża poza klockiem na 15, a potem robi most poza klockiem (w górę do ok. 20 i poziomo nad dziób). To zwykła reguła mostu, a ruch jest poza materiałem.
+
+**Wynik (plik z 2026-12-14):** `3.k08` 9,66 → 9,09 m, 17384 linii. Wcięć kulki w model ponad 0,01 mm nie ma (sprawdzone dokładnie, odcinek po odcinku), pionowo w dół nad klockiem nic.
+
+### 9.4 Długości
+
+| Plik | Po 2026-12-06 (pliki z 21:44) | Po 2026-12-10 (pliki z 2026-12-14) |
+|---|---|---|
+| `1.k16` | 7,46 m | 7,46 m (bez zmian) |
+| `2.f10` | 3,42 m | 4,23 m |
+| `3.k08` | 9,66 m | 9,09 m |
+| **razem** | **20,5 m** | **20,8 m** |
 
 ---
 
@@ -1224,49 +1693,93 @@ save(finishK08(surfaces, patchesU, patchesV, maps, hm, m), "4.k08");
 
 Sprawdzenia robiłem skryptami w Pythonie. Skrypty czytały wygenerowane pliki i model z JSON-a. Leżały w tymczasowym folderze sesji, **nie ma ich w projekcie**. W nowej sesji trzeba by je napisać od nowa, jeśli będą potrzebne.
 
-### Wcięcia K08 w model
-Metoda: kulka r = 4 przesuwana po wszystkich punktach `4.k08`, porównana z dokładnymi punktami modelu.
+### Pliki z 2026-12-14 (po części 9)
 
-| Stan | Najgłębsze wcięcie |
+Pliki wygenerował użytkownik w CAD 2026-12-14 o 8:28; te same są w `CAD/paths/jacakp3.zip`.
+- Przed zbudowaniem programu `2.f10` i `3.k08` odtworzyłem w Pythonie kopią nowego kodu C++ (emulacja). Krzywe przecięć wziąłem wtedy z pliku z 21:44, bo `cornersK08` się nie zmienił.
+- Prawdziwy `2.f10` ma tyle samo linii i tę samą długość co emulacja.
+- Prawdziwy `3.k08` ma 4 linie mniej i 2 niskie mosty więcej (część 9.3).
+- `1.k16` i `3.k08` są bajt w bajt takie same jak w plikach z 2026-12-10, 18:59, więc sprawdzenia z tamtych plików ich dotyczą.
+
+| Plik | Linii | Format | Pierwszy / ostatni punkt | Długość | Ruch w dół nad klockiem | Najbliżej modelu |
+|---|---|---|---|---|---|---|
+| `1.k16` | 6843 | OK | (0, 0, 70) / Z 70 | 7,46 m | nie pionowy, max 84,7° | brak wcięć (dokładnie) |
+| `2.f10` | 2075 | OK | (0, 0, 70) / (82, −82, 70) | 4,23 m | żaden | oś ≥ 4,999 mm od punktów nie niższych niż dno |
+| `3.k08` | 17384 | OK | (0, 0, 70) / Z 70 | 9,09 m | 0 pionowych, max 88,6°, 7 ponad 85° | brak wcięć ponad 0,01 mm (najbliżej 0,002 mm) |
+
+- **`2.f10`:** zjazdy pionowe są 3 (z 70 na 27, z 27 na 19,5, z 19,5 na 15), wszystkie poza klockiem w y = −82. Podstawka zaczyna się już na Z 15. Na 70 frez jest tylko na początku i na końcu pliku.
+- **`3.k08`:** ok. 124 przejazdy, w tym 21 mostów (8 wysokich). Przegląd jest w części 9.3.
+- **Format:** we wszystkich trzech plikach kolejne numery, 3 miejsca po przecinku i CRLF w każdej linii.
+- **Materiał przy burtach** (emulacja, 0,3 mm od burty): maszt i żagiel 3,7 mm, dziób X 35–39 4,4 mm, czubek dziobu 2,1 mm, burta sc2 przy maszcie 3,9–4,5 mm (część 9.1).
+- **Wcześniejszy wynik −1,6 mm dla K16** (sprawdzenie z mapy 0,25 mm przy pionowej burcie) to błąd przybliżenia mapy. Dokładne sprawdzenie odcinek po odcinku nie daje żadnego wcięcia.
+
+Tabele niżej dotyczą plików z 2026-12-06, 21:44.
+
+### Kontrola końcowa (2026-12-06, pliki z 21:44, model `ship-model-paths.json`)
+
+| Plik | Linii | Format (`N<nr>G01X..Y..Z..`, 3 miejsca, kolejne numery, CRLF, ASCII) | Pierwszy punkt | Z | Długość |
+|---|---|---|---|---|---|
+| `1.k16` | 6843 | OK | (0, 0, 70) | 16–70 | 7,46 m |
+| `2.f10` | 991 | OK | (0, 0, 70) | 15–70 | 3,42 m |
+| `3.k08` | 19467 | OK | (0, 0, 70) | 15–70 | 9,66 m |
+
+- **K16:** dwie warstwy (Z 33 i 16), linie wzdłuż X. Najniżej Z 16, więc frez nie dotyka podstawki.
+- **F10:** linie podstawki co 9,375 mm (< 2R − ε = 9,5), wjazd z boku, obwiednia po krzywej przecięcia z podstawką. Nad klockiem frez jedzie tylko poziomo na Z 15.
+- **K08:** linie po parametryzacji i krzywe przecięć, nigdy niżej niż Z 15. Linie najwyżej co 1 mm.
+
+### Wcięcia w model
+Metoda: frez przesuwany po całej ścieżce co 0,25 mm i porównany z dokładnymi punktami modelu.
+
+| Plik | Wynik |
 |---|---|
-| przed poprawkami | 0,05 mm: grzbiet dziobu (X ≈ 43, Y ≈ 10), przy maszcie i żaglu, przy kadłubie i maszcie; 0,016 mm na załamaniu kadłuba |
-| po poprawkach | **0 punktów ponad 0,01 mm** |
+| `1.k16` (kulka r = 8) | brak wcięć |
+| `2.f10` (oś na Z 15) | brak, oś co najmniej 5,000 mm od modelu |
+| `3.k08` (kulka r = 4) | brak wcięć ponad 0,01 mm (najbliżej 0,002 mm) |
 
-Poprawki to `ballTipZ` z najbliższym punktem kratki (część 0, punkt 4) i obrót kulki na krawędzi (część 3). Użytkownik przetestował je w lab1.
+Historia K08:
+- przed poprawkami z części 0 i 3: do 0,05 mm (grzbiet dziobu, styki maszt–żagiel i kadłub–maszt, załamanie kadłuba); po `ballTipZ` z najbliższym punktem kratki (część 0, punkt 4) i obrocie kulki na krawędzi (część 3): nic;
+- po pionowych burtach (część 8.3) wróciło 5 wcięć na końcach przejazdów, najgłębsze 0,41 mm; po poprawce przejazdów (część 8.7): nic;
+- po najniższej linii przy burtach (część 8.4, pliki z 21:44): dalej nic.
 
 ### Materiał na modelu po K08
-- Ponad 0,1 mm zostaje na 9,5 mm², a ponad 0,5 mm na **1,2 mm²**.
-- Najgorzej jest w (32,5; 8,5), przy podstawie: 0,84 mm. To kąt, do którego kulka r = 4 nie sięga.
+Pomiar ze starego modelu (pliki z 2026-12-04), na kopii modelu nie powtarzany:
+- ponad 0,1 mm zostawało na 9,5 mm², a ponad 0,5 mm na **1,2 mm²**;
+- najgorzej było w (32,5; 8,5), przy podstawie: 0,84 mm. To kąt, do którego kulka r = 4 nie sięga.
+
+### Materiał przy pionowych burtach kadłuba
+Metoda: punkty 0,3 i 0,8 mm na zewnątrz od podstawy burty, co ok. 0,25 mm wzdłuż burty; wysokość materiału po wszystkich plikach minus wysokość modelu w tym punkcie.
+
+| Gdzie | Przy burcie (0,3 mm) | 0,8 mm od burty | Dlaczego |
+|---|---|---|---|
+| przy dziobie, X 35–39 | 2,4 mm (przed 8.4: 11,4 mm) | 1,5 mm | zaokrąglenie kulki r = 4 nad pasem dziobu |
+| żagiel i maszt, burta sc0, X −17,5…20,5 | do 4,5 mm | do 3,5 mm | kąty burta–żagiel i burta–maszt: F10 (R = 5) się nie zmieści, kulka zostawia zaokrąglenie |
+| maszt, burta sc2, X −18…−4,3 | do 5,8 mm | do 4,2 mm | jw., kąty 90° burta–maszt |
+| reszta burt | poniżej 0,5 mm | | robi ją F10 |
 
 ### Ruchy pionowo w dół (najważniejszy wymóg)
-Wszystkie ruchy pionowo w dół (90°) to zjazdy **poza klockiem, 2 mm od niego**.
+Wszystkie ruchy pionowo w dół (90°) to zjazdy **poza klockiem**, co najmniej 2 mm od niego (z promieniem freza).
 
 | Plik | Ile | Gdzie |
 |---|---|---|
-| `1.k16` | 2 | linie 3 i 3423 |
-| `2.f10` | 1 | zjazd przed grzebieniem |
-| `3.f10` | 1 | zjazd przed wjazdem na obwiednię |
-| `4.k08` | 1 | linia 3 |
+| `1.k16` | 2 | linie 3 i 3423, x = −85 |
+| `2.f10` | 1 | linia 3, zjazd przed podstawką w (−82, −75) |
+| `3.k08` | 1 | linia 3, y = −81 |
 
 ### Najbardziej strome zjazdy nad klockiem
 
 | Plik | Najbardziej stromy zjazd |
 |---|---|
-| K16 | 67° |
+| K16 | 84,7° |
 | F10 | brak, nad klockiem frez jedzie tylko poziomo na Z 15 |
-| K08 | 86,2°, na początkach krzywych przecięć (część 1, „Stromość”) |
+| K08 | 88,5°; ponad 85° jest 16 zjazdów, wszystkie na końcach przejazdów, 8–19 mm w dół na ok. 0,5 mm w bok (część 1, „Stromość”) |
 
-Przy zjazdach K08 bardziej stromych niż 80°:
-- pod osią kulki jest najwyżej 0,011 mm materiału;
-- kulka bierze materiał bokiem na głębokość najwyżej 0,9 mm, raz 2,5 mm (linia 6392).
-
-Jest to więc prawie pionowo, ale nie pionowo, czyli dozwolone.
+Jest to prawie pionowo, ale nie pionowo, czyli dozwolone. lab1 nie zgłasza błędu.
 
 ### Materiał na podstawce przy modelu (obwiednia F10)
 Metoda:
 - **Wysokość materiału** na podstawce w kratkach 0,5 mm, w pasie 0–12 mm od rzutu modelu, po wszystkich plikach: K16, oba F10 i K08.
 - **Wcięcie F10:** najmniejsza odległość w poziomie od osi F10 na Z 15 do punktów modelu nad podstawką. Mniej niż 5 mm oznacza wcięcie.
-- Dla dokładnej obwiedni sprawdzone na plikach wygenerowanych przez program 2026-12-04 o 9:17.
+- Dla dokładnej obwiedni sprawdzone na plikach wygenerowanych przez program 2026-12-04 o 9:17 (stary model, obwiednia w osobnym `3.f10`). Na kopii modelu (2026-12-06): oś F10 co najmniej 5,000 mm od modelu, a miejsce na podstawce poza zasięgiem F10 to 11,5 mm² (część 8.3).
 
 | | Stara obwiednia (kratki, Moore) | Dokładna obwiednia (obecna) |
 |---|---|---|
@@ -1293,12 +1806,12 @@ Każdy mniejszy zapas wcinał F10 w model, a dopiero zapas 0 zbierał tyle co do
 
 ### Gęstość K08 względem przykładu prowadzącego (samolot)
 
-| | Nasz `4.k08` | Przykład |
-|---|---|---|
-| długość ścieżki | 18,6 m | 20,1 m |
-| mediana odstępu linii | 0,41 mm | 0,60 mm |
+| | `4.k08` (przed częścią 8) | `3.k08` (2026-12-06, 21:44; po części 9: 9,09 m) | Przykład |
+|---|---|---|---|
+| długość ścieżki | 18,6 m | 9,66 m | 20,1 m |
+| mediana odstępu linii | 0,41 mm | nie mierzona | 0,60 mm |
 
-Nasze linie są gęstsze w medianie, ale cała ścieżka jest krótsza. Nie jest więc „zbyt gęsta bez uzasadnienia”.
+Linie są najwyżej co 1 mm, a cała ścieżka jest ponad dwa razy krótsza od przykładu. Nie jest więc „zbyt gęsta bez uzasadnienia”. Gęste miejsca przy podstawce opisuje część 8.6.
 
 ---
 
@@ -1308,14 +1821,18 @@ Nasze linie są gęstsze w medianie, ale cała ścieżka jest krótsza. Nie jest
 |---|---|
 | **Model C0 z MG1, a nie przerobiony na C2** | Prowadzący napisał, że model spełnia wymagania. Wersja C2 (`CAD/models/ship_c2.json`) była zrobiona, ale porzucona 2026-12-03, bo model robiony pod zadanie mógłby nie zostać przyjęty. Ostre krawędzie obsługujemy liniami wzdłuż nich (części 2–3). |
 | **Kąty wybiera K08 (krzywe przecięć), a nie osobny K01** | To decyzja użytkownika po teście starej wersji z K01, która dała dziwną ścieżkę i wgłębienie przy dziobie. Skutek: w kątach wklęsłych zostaje zaokrąglenie o promieniu 4 mm, takie jak po kulce K08. Kawałki krzywych zasłonięte trzecim płatem są pomijane. |
-| **F10 w dwóch plikach** (`2.f10` podstawka, `3.f10` obwiednia) | Decyzja użytkownika. Układ plików jak w przykładzie z samolotem, a każdy plik można osobno sprawdzić w symulatorze. |
+| **Jeden plik na frez** (`2.f10` = obwiednie + podstawka, `3.k08` = linie po płatach + krzywe przecięć) | Uwaga 6 prowadzącego (2026-12-06). Wcześniej F10 był w dwóch plikach, jak w przykładzie z samolotem (część 8.1). |
+| **Kopia modelu `ship-model-paths.json`: pionowe burty kadłuba, dziób przesunięty o 4 mm** | Uwagi 2 i 4. Obrys przy podstawce bez zmian, więc obwiednia i podstawka dalej pasują; pokład jest do 3,3 mm szerszy z każdej strony. Oryginał `ship-model.json` zostaje bez zmian (część 8.3). |
+| **Pionowe ścianki stojące na podstawce robi tylko F10, na trzech poziomach (Z 27; 19,5; 15)** | Uwaga 2 z 2026-12-06 i uwagi z 2026-12-10: burtę ok. 2,5 cm robić na 2–3 razy. Jedno przejście bierze najwyżej ok. 9 mm burty. Na wyższych poziomach F10 dochodzi do burty nad masztem, żaglem i dziobem, więc K08 nie robi burt wcale i znikają jego dziwne przejazdy. W kątach burta–inny płat zostaje 2–4,5 mm, które według prowadzącego zbiera obróbka wykańczająca (części 9.1, 9.2). |
+| **Przerwy w liniach K08 przy innych płatach, kolejność `nearestOrder` na cały płat** | Uwaga 1 z 2026-12-06, zrobiona w kodzie zamiast dzielenia modelu. Od 2026-12-10 kolejność jest na cały płat, a nie na ściankę: maszt przechodzi nad kadłubem raz, a nie 3 razy (części 8.5, 9.3). |
+| **Bez skracania gęstych linii K08** | Uwaga 3: przyczyna zmierzona (zwężenia ścianek). Odstęp linii nigdzie nie przekracza 1 mm, a `3.k08` jest ponad dwa razy krótszy od przykładu. Decyzja użytkownika (część 8.6). |
 | **Obwiednia F10 dokładnie R od krzywej przecięcia z podstawką** | Wymóg 2.pdf. Stara obwiednia po kratkach zostawiała przy modelu pasek materiału (uskok w lab1). Mniejszy zapas w `nearModel` wcinał F10 w model (sekcja 13). W kątach wklęsłych obrysu zostaje materiał, bo frez R = 5 tam nie wejdzie. Decyzja użytkownika z 2026-12-04, przetestowane w lab1. |
 | **Bez podpisu** | W 2.pdf jest opcjonalny. |
 | **Spód płatów pomijany** | Leży na podstawce, kulka i tak by tam nie weszła. |
 | **Linie K08 przecinają załamanie kadłuba** | Model ma ostre krawędzie w obu kierunkach, więc jednym kierunkiem linii nie da się ich ominąć. Załamanie jest łagodne (12°), a obrót kulki (część 3) nie ścina krawędzi. Użytkownik zgodził się na to. |
-| **Zjazdy prawie pionowe (do 86°) są dozwolone** | Zakaz dotyczy tylko 90°, co potwierdził użytkownik. Pod osią jest najwyżej 0,011 mm materiału. |
+| **Zjazdy prawie pionowe (do ok. 88,6°) są dozwolone** | Zakaz dotyczy tylko 90°, co potwierdził użytkownik. Takie zjazdy są tylko na końcach mostów `BallPath` (7 zjazdów ponad 85°, część 1, „Stromość”), a test w lab1 nie zgłaszał błędu. |
 | **Linie co najwyżej 1 mm, punkty co 0,5 mm** | Grzbieciki ok. 0,03 mm, ścieżka krótsza niż w przykładzie. |
-| **Przejazdy po modelu zamiast podnoszenia na `safeZ`** | Bez pionowych zjazdów i bez straty czasu (część 1). |
+| **Przejazdy prosto albo mostem tuż nad modelem zamiast podnoszenia na `safeZ`** | Bez pionowych zjazdów i bez straty czasu. Od 2026-12-10 most zamiast jazdy po modelu, bo jazda po modelu wyglądała jak frezowanie w poprzek kadłuba (części 1, 9.3). |
 
 ---
 
@@ -1325,10 +1842,16 @@ Nasze linie są gęstsze w medianie, ale cała ścieżka jest krótsza. Nie jest
 - **`CAD/models/ship_c2.json` i `CAD/tools/make_ship_c2.py`:** pozostałości po porzuconej wersji C2.
 - **`CAD/models/ship_scene (3).json`:** kopia identyczna z `cad/ship_scene (3).json`.
 - **`.vscode/tasks.json`:** nie ma w nim `src\paths\*.cpp`. Nie przeszkadza to, bo budujemy w VS2026 z `CAD.vcxproj`, ale budowanie z VS Code by nie przeszło.
-- **Stare pliki w `CAD/paths/`:** jeśli zostały `3.k08` albo `4.k01` z poprzednich wersji, nie należą do wyniku.
+- **Stare pliki w `CAD/paths/`:** `3.f10` i `4.k08` z commita „old model” już nie powstają (w gicie widać je jako usunięte). `CAD/paths/jacakp.zip` (2026-12-06, 14:40) to stary zip z tamtymi plikami, a `jacakp2.zip` (2026-12-07) to zip z plikami po części 8.
+- **`make_paths_model.py`:** skrypt, który zrobił `ship-model-paths.json`, leżał w folderze tymczasowym sesji i nie ma go w projekcie. Kopia modelu jest gotowa, więc nie jest potrzebny.
 
-### B. Oddanie
-Do zipa idą tylko 4 pliki: `1.k16`, `2.f10`, `3.f10` i `4.k08`. Nazwa zipa to login.
+### B. Poprawki z 2026-12-10: test
+- Pliki są wygenerowane (2026-12-14). Format, ruchy w dół, wcięcia i mosty są na nich sprawdzone w Pythonie (sekcja 13).
+- Materiał przy burtach jest zmierzony tylko na emulacji (część 9.1).
+- Jeśli tej wersji (F10 bez podnoszenia między etapami) nie było jeszcze w lab1, trzeba ją tam przetestować.
+
+### C. Oddanie
+Do zipa idą tylko 3 pliki: `1.k16`, `2.f10` i `3.k08`, a nazwa zipa to login. `CAD/paths/jacakp3.zip` (2026-12-14) ma dokładnie te 3 pliki, takie same jak w `CAD/paths/`. `jacakp.zip` i `jacakp2.zip` to stare wersje.
 
 ---
 
@@ -1354,19 +1877,20 @@ Do zipa idą tylko 4 pliki: `1.k16`, `2.f10`, `3.f10` i `4.k08`. Nazwa zipa to l
 - **Wysokość punktu:** z = max(warstwa, ballTipZ(x, y, 8) + 1). Kulka nigdy nie schodzi niżej niż 1 mm nad model ani poniżej 16, więc nie dotyka podstawki.
 - **Zygzak:** `side` zmienia się po każdej linii.
 
-### Podstawka F10 (`baseF10`, `2.f10`)
+### Podstawka F10 (`baseF10`, koniec `2.f10`)
 - **Frez płaski R = 5, Z = 15.**
 - **Linie:** lines = ceil(150 / (10 − 0,5)) = 16, czyli 17 linii co 150/16 = 9,375 mm. To mniej niż 2R − ε = 9,5, więc pasy na siebie nachodzą.
-- **Grzebień, przejście 1 (od lewej, x = −82):** na każdej linii frez jedzie w prawo co 0,5 mm, dopóki następny krok nie byłby `nearModel`. Potem wraca tą samą drogą.
-- **Przejście 2 (od prawej):** to samo w lewo. Pomija linie, na których nie ma modelu, bo przejście 1 przejechało je w całości.
+- **Od 2026-12-06 zygzak** (uwaga 5, [część 8.2](#82-podstawka-zygzakiem-uwaga-5-basef10)): przejście 1 od lewej po wszystkich liniach, przejście 2 od prawej tylko po liniach z modelem. Każdy odcinek frez przejeżdża raz.
+- **Wcześniej grzebień:** na każdej linii frez jechał od brzegu do modelu i wracał tą samą drogą, z obu stron.
+- **Od 2026-12-10** jest ostatnia w `2.f10`, po obwiedniach. Zaczyna się w lewym dolnym rogu poza klockiem (dojazd na wysokości poprzedniego etapu), a kończy w prawym dolnym rogu, skąd frez idzie na 70.
 - **`nearModel`:** `flatTipZ(x, y, R + 0,75) > baseZ`, czyli frez z zapasem 0,75 mm dotknąłby modelu.
 
-### Obwiednia F10 (`contourF10`, `3.f10`)
-Od 2026-12-04 jest to dokładna obwiednia, a pełny opis jest w [części 0, punkt 6](#6-dokładna-obwiednia-f10-contourf10-pathgeneratorcpp72). W skrócie:
-1. **Punkty modelu na podstawce** (Z ≤ 15,001), co najwyżej co 0,25 mm, w kubełkach 1 mm. To krzywa przecięcia modelu z podstawką.
-2. **Start:** p0 = R pod najniższym punktem modelu.
+### Obwiednia F10 (`contourF10`, początek `2.f10`)
+Od 2026-12-04 jest to dokładna obwiednia, a pełny opis jest w [części 0, punkt 6](#6-dokładna-obwiednia-f10-contourf10). Do 2026-12-06 była osobnym plikiem `3.f10`. Od 2026-12-10 jest na trzech poziomach: Z 27, 19,5 i 15 (część 9.1). W skrócie, dla poziomu `z`:
+1. **Punkty modelu nie niższe niż `z` − 0,25**, co najwyżej co 0,25 mm, w kubełkach 1 mm. Na Z 15 to cały model, a najbliższe punkty leżą na krzywej przecięcia modelu z podstawką.
+2. **Start:** p0 = R pod punktem o najmniejszym Y.
 3. **Obchodzenie co 0,5 mm:** krok wzdłuż stycznej (model po lewej), potem dosunięcie na odległość R + 0,01 od najbliższego punktu. Koniec po powrocie do startu.
-4. **Wjazd i wyjazd:** (p0.x, −82, 70), zjazd na 15 poza klockiem, do p0; po obiegu powrót tą samą drogą i uniesienie na 70.
+4. **Wjazd i wyjazd:** na wysokości poprzedniego etapu nad (p0.x, −82), zjazd na `z` poza klockiem i poziomo do p0; po obiegu powrót tą samą drogą poza klocek, bez podnoszenia.
 
 Wcześniej (do 2026-12-03) obwiednia była konturem Moore'a po kratkach mapy, w których `nearModel` mówił „frez wchodzi w model”. Była schodkowa i zostawiała przy modelu pasek materiału.
 

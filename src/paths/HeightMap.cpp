@@ -13,7 +13,7 @@ void centerModel(const std::vector<const ParametricSurface*>& surfaces, Machine&
                 minY = std::min(minY, (double)p.y);
                 minZ = std::min(minZ, (double)p.z); maxZ = std::max(maxZ, (double)p.z);
             }
-    m.offX = -m.scale * 0.5 * (minX + maxX);
+    m.offX = -m.scale * 0.5 * (minX + maxX); 
     m.offY = m.scale * 0.5 * (minZ + maxZ);
     m.offZ = -m.scale * minY;
 }
