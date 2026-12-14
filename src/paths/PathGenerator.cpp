@@ -354,7 +354,7 @@ PathWriter finishK08(const std::vector<const ParametricSurface*>& surfaces,
         for (int j = 0; j < pv; ++j) {     // scianki (rzedy platow Beziera w v)
             // pionowa scianka stojaca na podstawce - robi ja F10
             bool vertical = true;            // czy scianka pionowa
-            double low = 1e30;               // najnizszy punkt scianki
+            double low = 1e30;               // najnizsz y punkt scianki
             for (int a = 0; a <= 8; ++a)     // probki 9 x 9
                 for (int b = 0; b <= 8; ++b) {
                     double u = (a + 0.5) / 9.0, v = (j + b / 8.0) / pv; // u: srodki 9 przedzialow, v: od krawedzi do krawedzi
